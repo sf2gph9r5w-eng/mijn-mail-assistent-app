@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mail-Assistent" />
+  <meta name="theme-color" content="#070b18" id="meta-theme-color" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <title>Mijn Mail-Assistent</title>
+  <style>
+    :root {
+      /* iOS 27.3 Liquid Glass 2.0 — Lighter dark glass, darker outer rim, vertical specular light & live slider */
+      --glass-level: 0.52;
+      --bg-base: #070b18;
+      --orb-1: rgba(56, 189, 248, 0.36);
+      --orb-2: rgba(129, 140, 248, 0.32);
+      --orb-3: rgba(16, 185, 129, 0.24);
+      --accent: #5ac8fa;
+      --accent-2: #5e5ce6;
+      --accent-solid: #0a84ff;
+      --accent-glow: rgba(10, 132, 255, 0.34);
+
+      --glass-bg: rgba(255, 255, 255, calc(0.085 + var(--glass-level) * 0.095));
+      --glass-bg-hi: rgba(255, 255, 255, calc(0.13 + var(--glass-level) * 0.11));
+      --glass-hero: linear-gradient(180deg, rgba(255,255,255,calc(0.16 + var(--glass-level) * 0.08)) 0%, rgba(255,255,255,calc(0.08 + var(--glass-level) * 0.06)) 58%, rgba(10,132,255,0.14) 100%);
+      --glass-dock: rgba(24, 30, 50, calc(0.54 + var(--glass-level) * 0.30));
+      --glass-bar: rgba(13, 18, 34, calc(0.62 + var(--glass-level) * 0.28));
+      --glass-sheet: rgba(19, 24, 42, calc(0.76 + var(--glass-level) * 0.20));
+      --glass-blur: calc(26px + var(--glass-level) * 22px);
+      --rim-dark: rgba(0, 0, 0, 0.44);
+      --glass-border: rgba(255, 255, 255, 0.20);
+      --specular-top: rgba(255, 255, 255, 0.48);
+      --specular-bottom: rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 0 0 1px var(--rim-dark), 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--specular-top), inset 0 -0.5px 0 var(--specular-bottom);
+
+      --text-1: #f8fafc;
+      --text-2: rgba(241, 245, 249, 0.78);
+      --text-3: rgba(203, 213, 225, 0.54);
+      --hairline: rgba(255, 255, 255, 0.11);
+
+      --green: #30d158;
+      --green-bg: rgba(48, 209, 88, 0.22);
+      --amber: #ffd60a;
+      --amber-bg: rgba(255, 214, 10, 0.20);
+      --red: #ff453a;
+      --red-bg: rgba(255, 69, 58, 0.22);
+      --purple: #bf5af2;
+      --purple-bg: rgba(191, 90, 242, 0.22);
+
+      --input-bg: rgba(255, 255, 255, 0.10);
+      --btn-bg: rgba(255, 255, 255, 0.12);
+      --btn-hover: rgba(255, 255, 255, 0.19);
+      --dock-pill: rgba(255, 255, 255, 0.20);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body[data-palette="emerald"] {
+      --orb-1: rgba(48, 209, 88, 0.36);
+      --orb-2: rgba(56, 189, 248, 0.28);
+      --orb-3: rgba(20, 184, 166, 0.28);
+      --accent: #30d158;
+      --accent-2: #0d9488;
+      --accent-solid: #10b981;
+      --accent-glow: rgba(48, 209, 88, 0.34);
+    }
+    body[data-palette="sunset"] {
+      --orb-1: rgba(255, 159, 10, 0.34);
+      --orb-2: rgba(255, 55, 95, 0.30);
+      --orb-3: rgba(191, 90, 242, 0.26);
+      --accent: #ff9f0a;
+      --accent-2: #ff375f;
+      --accent-solid: #f97316;
+      --accent-glow: rgba(255, 159, 10, 0.34);
+    }
+    body[data-palette="violet"] {
+      --orb-1: rgba(191, 90, 242, 0.38);
+      --orb-2: rgba(94, 92, 230, 0.34);
+      --orb-3: rgba(56, 189, 248, 0.24);
+      --accent: #bf5af2;
+      --accent-2: #5e5ce6;
+      --accent-solid: #7c3aed;
+      --accent-glow: rgba(191, 90, 242, 0.34);
+    }
+
+    body.light {
+      --bg-base: #eef2fa;
+      --orb-1: rgba(90, 200, 250, 0.36);
+      --orb-2: rgba(129, 140, 248, 0.28);
+      --orb-3: rgba(52, 211, 153, 0.26);
+
+      --glass-bg: rgba(255, 255, 255, calc(0.56 + var(--glass-level) * 0.32));
+      --glass-bg-hi: rgba(255, 255, 255, calc(0.72 + var(--glass-level) * 0.22));
+      --glass-hero: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.68) 65%, rgba(10,132,255,0.12) 100%);
+      --glass-dock: rgba(255, 255, 255, calc(0.68 + var(--glass-level) * 0.24));
+      --glass-bar: rgba(244, 247, 254, calc(0.76 + var(--glass-level) * 0.18));
+      --glass-sheet: rgba(248, 250, 255, calc(0.86 + var(--glass-level) * 0.12));
+      --rim-dark: rgba(15, 23, 42, 0.10);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --specular-top: rgba(255, 255, 255, 1);
+      --specular-bottom: rgba(15, 23, 42, 0.06);
+      --glass-shadow: 0 0 0 1px var(--rim-dark), 0 16px 36px rgba(15, 23, 42, 0.09), inset 0 1px 0 var(--specular-top);
+
+      --text-1: #0b1220;
+      --text-2: rgba(15, 23, 42, 0.72);
+      --text-3: rgba(51, 65, 85, 0.56);
+      --hairline: rgba(15, 23, 42, 0.09);
+
+      --green: #14833b;
+      --green-bg: rgba(22, 163, 74, 0.15);
+      --amber: #a16207;
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.13);
+      --purple: #7c3aed;
+      --purple-bg: rgba(124, 58, 237, 0.14);
+
+      --input-bg: rgba(255, 255, 255, 0.80);
+      --btn-bg: rgba(15, 23, 42, 0.065);
+      --btn-hover: rgba(15, 23, 42, 0.11);
+      --dock-pill: rgba(10, 132, 255, 0.15);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-1);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Living Refractive Aurora Backdrop */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.90;
+      will-change: transform;
+    }
+    body.light .orb { opacity: 0.55; filter: blur(84px); }
+    .orb-1 { width: 340px; height: 340px; top: -90px; left: -80px; background: radial-gradient(circle, var(--orb-1) 0%, transparent 72%); animation: drift1 18s ease-in-out infinite alternate; }
+    .orb-2 { width: 360px; height: 360px; top: 14%; right: -120px; background: radial-gradient(circle, var(--orb-2) 0%, transparent 72%); animation: drift2 22s ease-in-out infinite alternate; }
+    .orb-3 { width: 380px; height: 380px; bottom: -80px; left: 10%; background: radial-gradient(circle, var(--orb-3) 0%, transparent 72%); animation: drift3 20s ease-in-out infinite alternate; }
+    @keyframes drift1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(42px, 34px) scale(1.12); } }
+    @keyframes drift2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-38px, 56px) scale(1.08); } }
+    @keyframes drift3 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(32px, -42px) scale(1.14); } }
+
+    /* iOS 27 Uniform Hard Scroll-Edge Top Navigation Bar */
+    .scroll-edge-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 45;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 10px;
+      background: var(--glass-bar);
+      backdrop-filter: blur(var(--glass-blur)) saturate(200%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(200%);
+      border-bottom: 1px solid var(--hairline);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(-100%);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s var(--spring);
+    }
+    .scroll-edge-bar.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .scroll-bar-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(118px + env(safe-area-inset-bottom, 0px));
+    }
+    .app-shell.ptr-animating { transition: transform 0.34s var(--spring); }
+
+    /* iOS 27 Liquid Glass 2.0 Surface Material */
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(210%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 26px;
+      overflow: hidden;
+    }
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(180deg, var(--specular-top) 0%, rgba(255,255,255,0.06) 28%, transparent 72%, var(--specular-bottom) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--glass-bg-hi);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--rim-dark), inset 0 1px 0 var(--specular-top);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-2);
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.65; } }
+
+    .hero-title {
+      margin: 7px 0 0;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.032em;
+      line-height: 1.06;
+    }
+    .icon-group { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .glass-icon-btn {
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-hi);
+      backdrop-filter: blur(22px) saturate(200%);
+      -webkit-backdrop-filter: blur(22px) saturate(200%);
+      color: var(--text-1);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--rim-dark), 0 8px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--specular-top);
+      transition: transform 0.2s var(--spring), background 0.2s ease;
+    }
+    .glass-icon-btn:active { transform: scale(0.90); }
+    .glass-icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .glass-icon-btn.spinning svg { animation: spin 0.85s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .palette-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.65);
+    }
+
+    /* Zero-Banner iOS 27 PWA Install Card */
+    .pwa-banner {
+      padding: 13px 15px;
+      border-radius: 22px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.24), rgba(94, 92, 230, 0.18));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pwa-banner-text { font-size: 12.5px; line-height: 1.38; color: var(--text-1); }
+    .pwa-banner-text b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+
+    /* KPI Bento Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-tile { padding: 14px 12px 13px; border-radius: 22px; text-align: center; }
+    .kpi-num { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--text-2); letter-spacing: 0.01em; }
+
+    /* Weekly Insight Strip */
+    .insight-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: 20px; margin-bottom: 14px;
+      font-size: 12.5px; color: var(--text-2);
+    }
+    .insight-badge {
+      flex-shrink: 0; font-size: 11.5px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--accent-solid); color: #ffffff;
+      border: none; cursor: pointer; font-family: inherit;
+      box-shadow: 0 6px 16px var(--accent-glow);
+    }
+
+    /* Hero Spotlight Card */
+    .hero-card {
+      padding: 18px 18px 16px;
+      border-radius: 28px;
+      background: var(--glass-hero);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring);
+    }
+    .hero-card:active { transform: scale(0.985); }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--amber-bg); color: var(--amber);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .hero-eyebrow.top { background: var(--green-bg); color: var(--green); }
+    .hero-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .hero-discount {
+      font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+      background: linear-gradient(135deg, var(--green), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-top: 6px;
+    }
+
+    /* Search & Filter Chips */
+    .search-wrap { position: relative; margin-bottom: 11px; }
+    .search-wrap svg {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; stroke: var(--text-3); fill: none; stroke-width: 2.2; pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%; padding: 12px 14px 12px 40px; border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      color: var(--text-1); font-size: 14.5px; font-family: inherit; outline: none;
+      box-shadow: 0 0 0 1px var(--rim-dark), inset 0 1px 0 var(--specular-top);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-wrap input::placeholder { color: var(--text-3); }
+    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+    .chips {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--glass-border); background: var(--btn-bg);
+      color: var(--text-2); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 0 0 1px var(--rim-dark);
+      transition: all 0.22s var(--spring);
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--accent-solid), var(--accent-2));
+      color: #ffffff; border-color: transparent;
+      box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .section-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 14px 4px 9px; font-size: 12px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2);
+    }
+
+    /* Icon Composer 2 Layered Brand Squircle Avatar */
+    .avatar {
+      width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.32), 0 8px 18px rgba(0, 0, 0, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.20);
+      position: relative; overflow: hidden;
+    }
+    .avatar::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.32) 0%, transparent 52%);
+      pointer-events: none;
+    }
+    .avatar.lg { width: 50px; height: 50px; border-radius: 16px; font-size: 17px; }
+
+    /* Circular SVG Score Ring */
+    .ring-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .ring-wrap svg { width: 42px; height: 42px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--hairline); stroke-width: 3.4; }
+    .ring-arc { fill: none; stroke-width: 3.4; stroke-linecap: round; transition: stroke-dashoffset 0.6s var(--spring); }
+    .ring-num { position: absolute; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+
+    /* Cards & iOS 27 Swipe Container */
+    .stack { display: flex; flex-direction: column; gap: 11px; }
+    .swipe-wrap {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .swipe-bg {
+      position: absolute; inset: 0; border-radius: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 22px; font-size: 13px; font-weight: 800;
+      pointer-events: none; opacity: 0; transition: opacity 0.16s ease;
+    }
+    .swipe-bg.show-left { opacity: 1; background: linear-gradient(90deg, transparent 40%, rgba(255, 69, 58, 0.88) 100%); justify-content: flex-end; color: #fff; }
+    .swipe-bg.show-right { opacity: 1; background: linear-gradient(90deg, rgba(255, 180, 10, 0.88) 0%, transparent 60%); justify-content: flex-start; color: #111827; }
+
+    .card {
+      padding: 15px 16px;
+      border-radius: 24px;
+      transition: transform 0.24s var(--spring), opacity 0.22s ease;
+      position: relative;
+      z-index: 1;
+    }
+    .card.swiping { transition: none; }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:active { transform: scale(0.985); }
+    .card.removing { opacity: 0; transform: translateX(-60%) scale(0.92) !important; }
+
+    .card-row { display: flex; align-items: flex-start; gap: 12px; }
+    .card-body { flex: 1; min-width: 0; }
+    .sender-line { display: flex; align-items: center; gap: 6px; }
+    .sender {
+      font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .subject {
+      font-size: 13px; line-height: 1.42; color: var(--text-2); margin-top: 3px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .card-quick-actions { display: flex; align-items: center; gap: 6px; }
+
+    .pin-btn, .trash-btn {
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1px solid var(--glass-border); background: var(--btn-bg); color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--rim-dark);
+      transition: transform 0.2s var(--spring), background 0.2s ease, color 0.2s ease;
+    }
+    .pin-btn:active, .trash-btn:active { transform: scale(0.86); }
+    .pin-btn.saved { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+    .pin-btn svg, .trash-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .pin-btn.saved svg { fill: currentColor; }
+    .trash-btn:hover { background: var(--red-bg); color: var(--red); border-color: transparent; }
+
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+    .pill-purple {
+      background: var(--purple-bg); color: var(--purple);
+      cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border: none;
+    }
+    .pill-muted { background: var(--btn-bg); color: var(--text-2); font-weight: 600; }
+
+    /* High-Contrast iOS 27 Buttons */
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--hairline);
+    }
+    .btn {
+      border: 1px solid var(--glass-border); background: var(--btn-bg); color: var(--text-1);
+      border-radius: 999px; padding: 9px 15px; font-size: 13px; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 0 0 1px var(--rim-dark), inset 0 1px 0 var(--specular-top);
+      transition: transform 0.18s var(--spring), background 0.18s ease;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn:hover { background: var(--btn-hover); }
+    .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .btn-primary {
+      background: linear-gradient(180deg, #2b9bff 0%, var(--accent-solid) 100%);
+      border-color: rgba(255,255,255,0.28); color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 8px 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .btn-danger { color: var(--red); background: var(--red-bg); border-color: rgba(255, 69, 58, 0.30); }
+    .btn-success { color: var(--green); background: var(--green-bg); border-color: rgba(48, 209, 88, 0.30); }
+    .btn-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(255, 214, 10, 0.32); }
+
+    .accent-gold { border-left: 3.5px solid var(--amber); }
+    .accent-red { border-left: 3.5px solid var(--red); }
+
+    /* Form Controls */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+    .form-full { grid-column: 1 / -1; }
+    .glass-input {
+      width: 100%; padding: 11px 14px; border-radius: 16px;
+      border: 1px solid var(--glass-border); background: var(--input-bg);
+      color: var(--text-1); font-size: 14px; font-family: inherit; outline: none;
+    }
+    .glass-input::placeholder { color: var(--text-3); }
+
+    /* Native iOS Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 46px; height: 27px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: var(--btn-bg); border-radius: 999px;
+      transition: 0.25s var(--spring); cursor: pointer; border: 1px solid var(--glass-border);
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 21px; width: 21px; left: 2px; top: 2px;
+      background: #ffffff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      transition: 0.25s var(--spring);
+    }
+    .switch input:checked + .slider { background: #30d158; border-color: transparent; }
+    .switch input:checked + .slider::before { transform: translateX(19px); }
+
+    /* iOS 27.3 Bottom Bar: Floating Liquid Glass Pill Dock + Detached Prominent Search Orb */
+    .dock-wrap {
+      position: fixed; left: 0; right: 0;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+      padding: 0 14px; pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto; position: relative;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      flex: 1; max-width: 356px; padding: 5px; border-radius: 999px;
+      background: var(--glass-dock);
+      backdrop-filter: blur(var(--glass-blur)) saturate(220%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(220%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--rim-dark), 0 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--specular-top), inset 0 -0.5px 0 var(--specular-bottom);
+    }
+    .dock-indicator {
+      position: absolute; top: 5px; bottom: 5px; left: 5px;
+      width: calc((100% - 10px) / 4); border-radius: 999px;
+      background: var(--dock-pill);
+      box-shadow: inset 0 1px 0 var(--specular-top), 0 4px 14px rgba(0, 0, 0, 0.18);
+      transition: transform 0.34s var(--spring); pointer-events: none;
+    }
+    .tab-btn {
+      position: relative; z-index: 1; border: none; background: transparent;
+      color: var(--text-2); border-radius: 999px; padding: 8px 3px 7px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; font-family: inherit; transition: color 0.22s ease;
+    }
+    .tab-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-btn .lbl { font-size: 10px; font-weight: 700; letter-spacing: -0.01em; }
+    .tab-btn.active { color: var(--text-1); }
+
+    .tab-badge {
+      position: absolute; top: 4px; right: calc(50% - 23px);
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      background: var(--accent-solid); color: #ffffff;
+      font-size: 9.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 1.5px var(--glass-dock), 0 2px 8px var(--accent-glow);
+    }
+
+    /* iOS 27.3 Prominent Detached Circular Action Orb (One-Handed Reachability) */
+    .dock-orb {
+      pointer-events: auto;
+      width: 54px; height: 54px; border-radius: 999px; flex-shrink: 0;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-dock);
+      backdrop-filter: blur(var(--glass-blur)) saturate(220%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(220%);
+      color: var(--text-1);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--rim-dark), 0 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--specular-top), inset 0 -0.5px 0 var(--specular-bottom);
+      transition: transform 0.22s var(--spring), background 0.2s ease;
+    }
+    .dock-orb:active { transform: scale(0.90); }
+    .dock-orb svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Bottom Sheets (Detail, Appearance & Mail Reader) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(2, 6, 18, 0.56);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sheet-panel {
+      position: fixed; left: 50%; bottom: 0; z-index: 90;
+      width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+      transform: translate(-50%, 104%);
+      border-radius: 32px 32px 0 0;
+      background: var(--glass-sheet);
+      backdrop-filter: blur(42px) saturate(220%); -webkit-backdrop-filter: blur(42px) saturate(220%);
+      border: 1px solid var(--glass-border); border-bottom: none;
+      box-shadow: 0 0 0 1px var(--rim-dark), 0 -20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--specular-top);
+      padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      transition: transform 0.36s var(--spring);
+    }
+    .sheet-panel.open { transform: translate(-50%, 0); }
+    .sheet-grab { width: 42px; height: 5px; border-radius: 999px; background: var(--text-3); margin: 0 auto 14px; cursor: pointer; }
+
+    /* Full-Height iOS 27.3 Mail Reader Sheet */
+    .reader-sheet {
+      position: fixed; inset: 0; z-index: 105;
+      display: flex; flex-direction: column;
+      background: var(--bg-base);
+      transform: translateY(102%);
+      transition: transform 0.36s var(--spring);
+      pointer-events: none;
+    }
+    .reader-sheet.open { transform: translateY(0); pointer-events: auto; }
+    .reader-header {
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+      background: var(--glass-bar);
+      backdrop-filter: blur(var(--glass-blur)) saturate(210%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(210%);
+      border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .reader-title-wrap { flex: 1; min-width: 0; }
+    .reader-sender { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-meta { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-subbar {
+      padding: 10px 14px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--glass-bg);
+    }
+    .reader-subject {
+      width: 100%; font-size: 15px; font-weight: 700; line-height: 1.35; margin-bottom: 2px;
+    }
+    .reader-body {
+      flex: 1; min-height: 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    }
+    .reader-frame {
+      flex: 1; width: 100%; border: 1px solid var(--glass-border);
+      border-radius: 20px; background: #ffffff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .reader-plain {
+      flex: 1; overflow-y: auto; padding: 16px; border-radius: 20px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* iOS 27 Appearance Popover Controls */
+    .slider-row {
+      margin-top: 10px; padding: 14px; border-radius: 20px;
+      background: var(--btn-bg); border: 1px solid var(--hairline);
+    }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 10px; }
+    .ios-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
+      border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,0.18), var(--accent-solid));
+      outline: none;
+    }
+    .ios-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 26px; height: 26px;
+      border-radius: 50%; background: #ffffff;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.38), inset 0 1px 0 #fff;
+      cursor: pointer;
+    }
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .swatch-btn {
+      padding: 10px 6px; border-radius: 16px; border: 1px solid var(--glass-border);
+      background: var(--btn-bg); color: var(--text-1); font-size: 11.5px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-family: inherit;
+    }
+    .swatch-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+    .swatch-circle { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 1px 1px rgba(255,255,255,0.5); }
+
+    .history-box { margin-top: 14px; padding: 13px 14px; border-radius: 20px; background: var(--btn-bg); border: 1px solid var(--hairline); }
+    .hist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .hist-stat { text-align: center; padding: 8px 4px; border-radius: 14px; background: var(--glass-bg); }
+    .hist-val { font-size: 16px; font-weight: 800; }
+    .hist-lbl { font-size: 10.5px; color: var(--text-2); margin-top: 2px; }
+
+    .code-vault {
+      margin-top: 12px; padding: 12px 14px; border-radius: 18px;
+      background: var(--purple-bg); border: 1px solid rgba(191, 90, 242, 0.34);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .code-big { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; font-weight: 800; color: var(--purple); letter-spacing: 0.05em; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%;
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      transform: translateX(-50%) translateY(-100px);
+      z-index: 120;
+      padding: 10px 18px; border-radius: 999px;
+      background: var(--glass-dock);
+      backdrop-filter: blur(28px) saturate(210%); -webkit-backdrop-filter: blur(28px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      color: var(--text-1); font-size: 13px; font-weight: 700;
+      box-shadow: 0 0 0 1px var(--rim-dark), 0 16px 40px rgba(0, 0, 0, 0.42);
+      transition: transform 0.32s var(--spring);
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty { text-align: center; padding: 34px 20px; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .skeleton {
+      height: 98px; border-radius: 24px;
+      background: linear-gradient(90deg, var(--glass-bg) 25%, var(--glass-bg-hi) 50%, var(--glass-bg) 75%);
+      background-size: 200% 100%; animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Native-Feel iOS 27.3 Liquid Glass Pull-to-Refresh */
+    .ptr-pill {
+      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%;
+      transform: translate(-50%, -84px) scale(0.92); z-index: 95;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 8px 16px 8px 12px; border-radius: 999px;
+      background: var(--glass-dock);
+      backdrop-filter: blur(var(--glass-blur)) saturate(210%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 0 1px var(--rim-dark), 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--specular-top);
+      color: var(--text-1); font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none;
+      transition: transform 0.28s var(--spring), opacity 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+    .ptr-pill.pulling { transition: none; }
+    .ptr-pill.ready { border-color: var(--accent); box-shadow: 0 0 0 1px var(--rim-dark), 0 14px 36px rgba(0,0,0,0.38), 0 0 18px var(--accent-glow); }
+    .ptr-pill.refreshing { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+    .ptr-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
+    .ptr-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.16s ease; }
+    .ptr-pill.refreshing .ptr-icon svg { animation: spin 0.85s linear infinite; }
+  </style>
+</head>
+<body data-palette="ocean">
+  <div class="aurora-layer">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- iOS 27 Uniform Hard Scroll-Edge Header -->
+  <div id="scroll-edge-bar" class="scroll-edge-bar">
+    <div class="scroll-bar-title">
+      <span class="live-dot"></span>
+      <span id="scroll-bar-label">Mail-Assistent</span>
+    </div>
+    <div class="icon-group">
+      <button class="glass-icon-btn" style="width:34px;height:34px;" title="Liquid Glass uiterlijk" onclick="openAppearanceSheet()">
+        <span class="palette-dot" style="width:13px;height:13px;"></span>
+      </button>
+      <button class="glass-icon-btn" style="width:34px;height:34px;" title="Nu opruimen" onclick="syncNow()">
+        <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="ptr-indicator" class="ptr-pill" aria-live="polite">
+    <span class="ptr-icon" id="ptr-icon">
+      <svg id="ptr-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+    </span>
+    <span id="ptr-text">Trek om te vernieuwen</span>
+  </div>
+
+  <div id="toast" class="toast">Gereed</div>
+
+  <main class="app-shell" id="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div>
+        <div class="status-pill">
+          <span class="live-dot" id="hb-dot"></span>
+          <span id="hb-label">iOS 27.3 · Autopilot v9</span>
+        </div>
+        <h1 class="hero-title" id="greeting">Goedenavond</h1>
+      </div>
+      <div class="icon-group">
+        <button class="glass-icon-btn" id="btn-appearance" title="Liquid Glass 2.0 instellingen" onclick="openAppearanceSheet()">
+          <span class="palette-dot"></span>
+        </button>
+        <button class="glass-icon-btn" id="btn-sync" title="Nu opruimen & vernieuwen" onclick="syncNow()">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Zero-Banner PWA Upgrade Banner (only shown inside Google Apps Script or non-standalone Safari) -->
+    <section id="pwa-install-card" class="glass pwa-banner hidden">
+      <div class="pwa-banner-text" id="pwa-banner-text">
+        <b>Zonder Google-balk openen</b>
+        Installeer de volwaardige iOS 27.3 app met eigen icoon.
+      </div>
+      <a id="pwa-banner-link" class="btn btn-primary" style="flex-shrink:0;padding:8px 13px;font-size:12px;" href="#" target="_blank" rel="noopener">Installeer ↗</a>
+    </section>
+
+    <!-- Unpaired Standalone Setup Box (only shown if standalone PWA opened without pairing link) -->
+    <section id="pwa-setup-box" class="glass card hidden" style="margin-bottom:14px;">
+      <div class="sender" style="font-size:17px;">Koppel jouw Mail-Assistent</div>
+      <div class="subject" style="-webkit-line-clamp:4;margin-top:6px;">
+        Open je bestaande Google Apps Script app 1× en tik op <b>Installeer zonder Google-balk</b>, of plak hieronder je persoonlijke koppeling.
+      </div>
+      <div class="form-grid" style="margin-top:12px;">
+        <input id="setup-url" class="glass-input form-full" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input id="setup-token" class="glass-input form-full" type="password" placeholder="32-tekens geheim token" />
+        <button class="btn btn-primary form-full" onclick="saveManualPairing()">Koppelen &amp; Laden</button>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="glass kpi-tile">
+        <div class="kpi-num" id="kpi-total">–</div>
+        <div class="kpi-lbl">Opgeruimd</div>
+      </div>
+      <div class="glass kpi-tile">
+        <div class="kpi-num" style="color:var(--green);" id="kpi-top">–</div>
+        <div class="kpi-lbl">Topdeals</div>
+      </div>
+      <div class="glass kpi-tile">
+        <div class="kpi-num" style="color:var(--amber);" id="kpi-facturen">–</div>
+        <div class="kpi-lbl">Facturen</div>
+      </div>
+    </section>
+
+    <!-- Weekly Insight & One-Tap Cleanup Strip -->
+    <section id="insight-bar" class="glass insight-strip hidden">
+      <div class="insight-left"><span id="insight-text">Laden…</span></div>
+      <button id="btn-cleanup-quick" class="insight-badge hidden" onclick="runCleanup()">Opschonen</button>
+    </section>
+
+    <!-- TAB 1: DEALS -->
+    <section id="tab-deals">
+      <div id="hero-slot"></div>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="deal-search" type="search" placeholder="Zoek winkel, deal, categorie of code…" oninput="renderDeals()" />
+      </div>
+
+      <div class="chips" id="deal-chips">
+        <button class="chip active" data-filter="all" onclick="setDealFilter('all', this)">Alle deals</button>
+        <button class="chip" data-filter="saved" id="chip-saved" onclick="setDealFilter('saved', this)">Bewaard</button>
+        <button class="chip" data-filter="top" onclick="setDealFilter('top', this)">Topdeals (≥50)</button>
+        <button class="chip" data-filter="codes" onclick="setDealFilter('codes', this)">Met code</button>
+        <button class="chip" data-filter="rare" onclick="setDealFilter('rare', this)">Zeldzaam</button>
+      </div>
+
+      <div class="chips hidden" id="cat-chips"></div>
+
+      <div id="wishlist-hits-wrap" class="hidden">
+        <div class="section-hdr"><span>Wishlist-treffers</span></div>
+        <div id="wishlist-hits-list" class="stack"></div>
+      </div>
+
+      <div class="section-hdr">
+        <span id="deals-heading">Actuele aanbiedingen</span>
+        <span id="deal-count"></span>
+      </div>
+      <div id="deals-list" class="stack">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FACTUREN -->
+    <section id="tab-facturen" class="hidden">
+      <div class="glass card" style="margin-bottom:12px;">
+        <div class="card-row" style="align-items:center;">
+          <div class="card-body">
+            <div class="sender" style="font-size:16px;">Facturen- &amp; Garantie-Kluis</div>
+            <div class="subject">Al je PDF-facturen uit je hele mailbox veilig in 1 Google Drive-map per jaar.</div>
+          </div>
+          <a id="btn-drive-folder" class="btn btn-success hidden" href="#" target="_blank" rel="noopener" style="flex-shrink:0;">Drive-map ↗</a>
+        </div>
+        <div id="backfill-status-box" class="hidden" style="margin-top:11px;padding:10px 12px;border-radius:16px;background:var(--btn-bg);border:1px solid var(--hairline);"></div>
+        <div class="actions" style="border-top:none;padding-top:4px;margin-top:10px;">
+          <button class="btn btn-primary" id="btn-scan-all" onclick="startFullMailboxBackfill()">Scan complete mailbox (1×)</button>
+          <button class="btn" id="btn-scan-inv" onclick="scanFacturen(14)">Scan nieuw</button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="inv-search" type="search" placeholder="Zoek winkel, product, bedrag of jaar…" oninput="renderFacturen()" />
+      </div>
+
+      <div class="chips" id="inv-chips">
+        <button class="chip active" onclick="setInvFilter('all', this)">Alles</button>
+        <button class="chip" onclick="setInvFilter('Factuur', this)">Factuur</button>
+        <button class="chip" onclick="setInvFilter('Garantie', this)">Garantie</button>
+        <button class="chip" onclick="setInvFilter('Bonnetje', this)">Bonnetje</button>
+      </div>
+      <div id="facturen-list" class="stack"></div>
+    </section>
+
+    <!-- TAB 3: WISHLIST -->
+    <section id="tab-wishlist" class="hidden">
+      <div class="glass card" style="margin-bottom:14px;">
+        <div class="sender" style="font-size:16px;">Nieuwe Deal-Jager toevoegen</div>
+        <div class="subject">Krijg direct voorrang, blijf in je Inbox en ontvang automatisch een Agenda-herinnering.</div>
+        <div class="form-grid">
+          <input id="wl-term" class="glass-input form-full" type="text" placeholder="Merk of product (bijv. Sonos, SwitchBot)" />
+          <input id="wl-price" class="glass-input" type="number" inputmode="decimal" placeholder="Max prijs (€)" />
+          <input id="wl-pct" class="glass-input" type="number" inputmode="numeric" placeholder="Min korting (%)" />
+          <button class="btn btn-primary form-full" style="padding:11px;" onclick="addWishlist()">+ Toevoegen aan Wishlist</button>
+        </div>
+      </div>
+      <div class="section-hdr"><span>Actieve zoektermen</span></div>
+      <div id="wishlist-manage-list" class="stack"></div>
+    </section>
+
+    <!-- TAB 4: SCHILD -->
+    <section id="tab-veiligheid" class="hidden">
+      <div class="glass card" style="margin-bottom:12px;">
+        <div class="sender" style="font-size:16px;">Autopilot &amp; Onderhoud</div>
+        <div class="subject" id="hb-detail" style="-webkit-line-clamp:3;">Status laden…</div>
+        <div class="actions" style="border-top:none;padding-top:4px;margin-top:10px;">
+          <a id="sheet-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open Google Sheet ↗</a>
+          <button class="btn" id="btn-cleanup-tab" onclick="runCleanup()">Opschonen &amp; categoriseren</button>
+        </div>
+      </div>
+
+      <div class="section-hdr"><span>Beschermde belangrijke mails</span></div>
+      <div id="protected-list" class="stack" style="margin-bottom:16px;"></div>
+
+      <div class="section-hdr"><span>Top Veelzenders — 1-tik afmelden</span></div>
+      <div id="spammers-list" class="stack" style="margin-bottom:16px;"></div>
+
+      <div class="section-hdr"><span>Veilige Whitelist</span></div>
+      <div class="glass card" style="margin-bottom:10px;">
+        <div style="display:flex;gap:8px;">
+          <input id="safe-term" class="glass-input" type="text" placeholder="Afzender altijd in Inbox houden…" />
+          <button class="btn btn-primary" onclick="addWhitelist()">Voeg toe</button>
+        </div>
+      </div>
+      <div id="whitelist-list" class="stack"></div>
+    </section>
+  </main>
+
+  <!-- Detail Bottom Sheet -->
+  <div id="sheet-backdrop" class="sheet-backdrop" onclick="closeAllSheets()"></div>
+  <aside id="sheet-panel" class="sheet-panel" aria-hidden="true">
+    <div class="sheet-grab" onclick="closeDetailSheet()"></div>
+    <div id="sheet-content"></div>
+  </aside>
+
+  <!-- iOS 27 Liquid Glass 2.0 Appearance Sheet -->
+  <aside id="appearance-panel" class="sheet-panel" aria-hidden="true">
+    <div class="sheet-grab" onclick="closeAppearanceSheet()"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">Liquid Glass 2.0</div>
+      <span class="pill pill-muted">iOS 27.3</span>
+    </div>
+    <div style="font-size:13px;color:var(--text-2);line-height:1.4;">Pas de glashelderheid, kleur-tint en licht/donker-modus direct aan.</div>
+
+    <div class="slider-row">
+      <div class="slider-labels">
+        <span>Ultra-helder</span>
+        <span id="glass-pct-lbl">Gebalanceerd</span>
+        <span>Getint</span>
+      </div>
+      <input id="glass-slider" class="ios-range" type="range" min="0" max="100" value="52" oninput="setGlassLevel(this.value)" />
+    </div>
+
+    <div class="swatch-grid" id="palette-swatches">
+      <button class="swatch-btn" data-pal="ocean" onclick="setPalette('ocean')"><span class="swatch-circle" style="background:linear-gradient(135deg,#5ac8fa,#5e5ce6);"></span>Ocean</button>
+      <button class="swatch-btn" data-pal="emerald" onclick="setPalette('emerald')"><span class="swatch-circle" style="background:linear-gradient(135deg,#30d158,#0d9488);"></span>Emerald</button>
+      <button class="swatch-btn" data-pal="sunset" onclick="setPalette('sunset')"><span class="swatch-circle" style="background:linear-gradient(135deg,#ff9f0a,#ff375f);"></span>Sunset</button>
+      <button class="swatch-btn" data-pal="violet" onclick="setPalette('violet')"><span class="swatch-circle" style="background:linear-gradient(135deg,#bf5af2,#5e5ce6);"></span>Violet</button>
+    </div>
+
+    <div class="actions" style="border-top:none;margin-top:14px;padding-top:0;">
+      <button class="btn" style="flex:1;" id="btn-mode-dark" onclick="setThemeMode('dark')">Donker glas</button>
+      <button class="btn" style="flex:1;" id="btn-mode-light" onclick="setThemeMode('light')">Licht glas</button>
+    </div>
+    <div id="appearance-pwa-row" class="actions hidden" style="margin-top:12px;"></div>
+  </aside>
+
+  <!-- Built-in iOS 27.3 Full-Height Mail Reader -->
+  <section id="reader-sheet" class="reader-sheet" aria-hidden="true">
+    <div class="reader-header">
+      <button class="glass-icon-btn" style="width:36px;height:36px;" onclick="closeMailReader()" title="Sluiten">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="reader-title-wrap">
+        <div class="reader-sender" id="reader-sender">Laden…</div>
+        <div class="reader-meta" id="reader-meta">E-mail ophalen uit Gmail</div>
+      </div>
+      <button class="glass-icon-btn" id="reader-del-btn" style="width:36px;height:36px;color:var(--red);" onclick="deleteActiveReaderMail()" title="Verwijder uit mailbox">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>
+    <div class="reader-subbar">
+      <div class="reader-subject" id="reader-subject"></div>
+      <a id="reader-deal-btn" class="btn btn-primary hidden" style="padding:7px 13px;font-size:12px;" href="#" target="_blank" rel="noopener">Ga naar winkel ↗</a>
+      <a id="reader-gmail-btn" class="btn hidden" style="padding:7px 13px;font-size:12px;" href="#" target="_blank" rel="noopener">Open in Gmail ↗</a>
+      <span id="reader-status-pill" class="pill pill-muted hidden"></span>
+    </div>
+    <div class="reader-body" id="reader-body">
+      <div class="skeleton" style="height:100%;"></div>
+    </div>
+  </section>
+
+  <!-- iOS 27.3 Floating Liquid Glass Dock + Prominent Detached Search Orb -->
+  <nav class="dock-wrap" aria-label="Hoofdnavigatie">
+    <div class="dock">
+      <div class="dock-indicator" id="dock-indicator"></div>
+      <button class="tab-btn active" onclick="switchTab('deals', 0, this)">
+        <svg viewBox="0 0 24 24"><path d="M12 2c.5 4-3 6.5-3 10a5 5 0 0 0 10 0c0-3.5-2.5-6-3-8-1 2-2.5 2.5-4-2z"/></svg>
+        <span class="lbl">Deals</span>
+        <span id="badge-deals" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('facturen', 1, this)">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span class="lbl">Facturen</span>
+        <span id="badge-facturen" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('wishlist', 2, this)">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span class="lbl">Wishlist</span>
+        <span id="badge-wishlist" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('veiligheid', 3, this)">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="lbl">Schild</span>
+        <span id="badge-schild" class="tab-badge hidden">0</span>
+      </button>
+    </div>
+    <button class="dock-orb" id="dock-search-orb" title="Snel zoeken" onclick="focusCurrentTabInput()">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </nav>
+
+  <script>
+    var APP_TOKEN = "";
+    var GAS_API_URL = "";
+    var PWA_BASE_URL = "https://sf2gph9r5w-eng.github.io/mijn-mail-assistent-app/";
+
+    var PALETTES = ['ocean', 'emerald', 'sunset', 'violet'];
+    var PALETTE_NAMES = { ocean: 'Ocean Blue', emerald: 'Emerald Mint', sunset: 'Sunset Glow', violet: 'Midnight Violet' };
+    var AVATAR_GRADIENTS = [
+      'linear-gradient(135deg, #0a84ff, #5ac8fa)',
+      'linear-gradient(135deg, #7c3aed, #bf5af2)',
+      'linear-gradient(135deg, #059669, #30d158)',
+      'linear-gradient(135deg, #ea580c, #ff9f0a)',
+      'linear-gradient(135deg, #db2777, #ff375f)',
+      'linear-gradient(135deg, #0891b2, #32ade6)',
+      'linear-gradient(135deg, #4f46e5, #818cf8)',
+      'linear-gradient(135deg, #d97706, #ffd60a)'
+    ];
+
+    var STATE = {
+      data: null,
+      activeTab: 'deals',
+      dealFilter: 'all',
+      catFilter: '',
+      invFilter: 'all',
+      renderedDeals: [],
+      renderedFacturen: [],
+      heroItem: null,
+      activeSheetItem: null,
+      activeReaderItem: null,
+      apiUrl: '',
+      token: '',
+      isGasHosted: false,
+      isStandalone: false
+    };
+
+    function base64UrlDecode(str) {
+      var b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    function base64UrlEncode(str) {
+      return btoa(unescape(encodeURIComponent(String(str || ''))))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    (function initEnvironmentAndAppearance() {
+      STATE.isGasHosted = (typeof google !== 'undefined' && google.script && google.script.run);
+      STATE.isStandalone = Boolean(window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+
+      // 1. Pairing & credentials
+      if (STATE.isGasHosted) {
+        STATE.token = APP_TOKEN;
+        STATE.apiUrl = GAS_API_URL;
+      } else {
+        var hash = String(window.location.hash || '');
+        var m = hash.match(/connect=([a-zA-Z0-9_-]+)/);
+        if (m && m[1]) {
+          try {
+            var parsed = JSON.parse(base64UrlDecode(m[1]));
+            if (parsed && parsed.u && parsed.t) {
+              STATE.apiUrl = String(parsed.u).trim();
+              STATE.token = String(parsed.t).trim();
+              try {
+                localStorage.setItem('mail_assistent_api_url', STATE.apiUrl);
+                localStorage.setItem('mail_assistent_token', STATE.token);
+              } catch (e) {}
+              // Alleen hash wissen in standalone modus — in gewone Safari houden we hem zodat "Zet op beginscherm" direct auto-koppelt!
+              if (STATE.isStandalone && window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              }
+            }
+          } catch (e) {}
+        }
+        if (!STATE.apiUrl || !STATE.token) {
+          try {
+            STATE.apiUrl = localStorage.getItem('mail_assistent_api_url') || '';
+            STATE.token = localStorage.getItem('mail_assistent_token') || '';
+          } catch (e) {}
+        }
+      }
+
+      // 2. Appearance (Theme, Palette, iOS 27 Glass Slider)
+      var savedTheme = null;
+      var savedPal = null;
+      var savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('mail_assistent_theme');
+        savedPal = localStorage.getItem('mail_assistent_palette');
+        savedGlass = localStorage.getItem('mail_assistent_glass');
+      } catch (e) {}
+
+      if (savedTheme === 'light' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.body.classList.add('light');
+      }
+      updateMetaThemeColor();
+
+      if (savedPal && PALETTES.indexOf(savedPal) !== -1) {
+        document.body.setAttribute('data-palette', savedPal);
+      }
+      var glassNum = (savedGlass !== null && !isNaN(Number(savedGlass))) ? Number(savedGlass) : 52;
+      setGlassLevel(glassNum, true);
+      setDynamicGreeting('');
+
+      // 3. Register Service Worker on GitHub Pages PWA for instant launch
+      if (!STATE.isGasHosted && 'serviceWorker' in navigator) {
+        try { navigator.serviceWorker.register('./sw.js').catch(function() {}); } catch (e) {}
+      }
+
+      // 4. Instant boot from cached snapshot (zero blank flash on iPhone!)
+      if (!STATE.isGasHosted) {
+        try {
+          var cached = localStorage.getItem('mail_assistent_cache_v9');
+          if (cached) {
+            STATE.data = JSON.parse(cached);
+            renderAll();
+          }
+        } catch (e) {}
+      }
+    })();
+
+    function updateMetaThemeColor() {
+      var meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', document.body.classList.contains('light') ? '#eef2fa' : '#070b18');
+    }
+
+    function setGlassLevel(val, silent) {
+      var n = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      document.documentElement.style.setProperty('--glass-level', (n / 100).toFixed(2));
+      var slider = document.getElementById('glass-slider');
+      if (slider) slider.value = String(n);
+      var lbl = document.getElementById('glass-pct-lbl');
+      if (lbl) lbl.textContent = n < 25 ? 'Ultra-helder' : (n > 75 ? 'Getint' : 'Gebalanceerd');
+      if (!silent) {
+        try { localStorage.setItem('mail_assistent_glass', String(n)); } catch (e) {}
+      }
+    }
+
+    function setPalette(pal) {
+      if (PALETTES.indexOf(pal) === -1) return;
+      document.body.setAttribute('data-palette', pal);
+      try { localStorage.setItem('mail_assistent_palette', pal); } catch (e) {}
+      syncAppearanceUi();
+      showToast('Sfeer: ' + PALETTE_NAMES[pal]);
+    }
+
+    function setThemeMode(mode) {
+      var isLight = mode === 'light';
+      document.body.classList.toggle('light', isLight);
+      updateMetaThemeColor();
+      try { localStorage.setItem('mail_assistent_theme', mode); } catch (e) {}
+      syncAppearanceUi();
+      showToast(isLight ? 'Licht Liquid Glass 2.0' : 'Donker Liquid Glass 2.0');
+    }
+
+    function syncAppearanceUi() {
+      var curPal = document.body.getAttribute('data-palette') || 'ocean';
+      document.querySelectorAll('#palette-swatches .swatch-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.pal === curPal);
+      });
+      var isLight = document.body.classList.contains('light');
+      var bDark = document.getElementById('btn-mode-dark');
+      var bLight = document.getElementById('btn-mode-light');
+      if (bDark) bDark.classList.toggle('btn-primary', !isLight);
+      if (bLight) bLight.classList.toggle('btn-primary', isLight);
+
+      var pwaRow = document.getElementById('appearance-pwa-row');
+      if (pwaRow) {
+        var connectUrl = getPwaConnectUrl();
+        if (STATE.isGasHosted && connectUrl) {
+          pwaRow.classList.remove('hidden');
+          pwaRow.innerHTML = '<a class="btn btn-primary" style="flex:1;" href="' + esc(connectUrl) + '" target="_blank" rel="noopener">Open zonder Google-balk (iOS 27.3) ↗</a>';
+        } else if (!STATE.isGasHosted) {
+          pwaRow.classList.remove('hidden');
+          pwaRow.innerHTML = '<button class="btn btn-danger" style="flex:1;" onclick="resetPairing()">Koppeling opnieuw instellen</button>';
+        } else {
+          pwaRow.classList.add('hidden');
+        }
+      }
+    }
+
+    function getPwaConnectUrl() {
+      if (STATE.data && STATE.data.pwaConnectUrl) return STATE.data.pwaConnectUrl;
+      if (PWA_BASE_URL && STATE.apiUrl && STATE.token) {
+        return PWA_BASE_URL + '#connect=' + base64UrlEncode(JSON.stringify({ u: STATE.apiUrl, t: STATE.token }));
+      }
+      return '';
+    }
+
+    function openAppearanceSheet() {
+      closeDetailSheet();
+      syncAppearanceUi();
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('appearance-panel').classList.add('open');
+    }
+
+    function closeAppearanceSheet() {
+      document.getElementById('appearance-panel').classList.remove('open');
+      if (!document.getElementById('sheet-panel').classList.contains('open')) {
+        document.getElementById('sheet-backdrop').classList.remove('open');
+      }
+    }
+
+    function closeAllSheets() {
+      closeDetailSheet();
+      closeAppearanceSheet();
+    }
+
+    function saveManualPairing() {
+      var u = (document.getElementById('setup-url').value || '').trim();
+      var t = (document.getElementById('setup-token').value || '').trim();
+      if (!u || !t) { showToast('Vul zowel je Web App URL als token in'); return; }
+      STATE.apiUrl = u;
+      STATE.token = t;
+      try {
+        localStorage.setItem('mail_assistent_api_url', u);
+        localStorage.setItem('mail_assistent_token', t);
+      } catch (e) {}
+      document.getElementById('pwa-setup-box').classList.add('hidden');
+      loadData();
+    }
+
+    function resetPairing() {
+      closeAllSheets();
+      try {
+        localStorage.removeItem('mail_assistent_api_url');
+        localStorage.removeItem('mail_assistent_token');
+        localStorage.removeItem('mail_assistent_cache_v9');
+      } catch (e) {}
+      STATE.apiUrl = '';
+      STATE.token = '';
+      document.getElementById('pwa-setup-box').classList.remove('hidden');
+      showToast('Koppeling gewist — vul gegevens in of open je koppellink');
+    }
+
+    /**
+     * Uniforme API-brug: gebruikt google.script.run in Apps Script OF CORS-vrije POST fetch in de balkvrije iOS 27.3 PWA.
+     */
+    function callApi(fnName, args, onSuccess, onFailure) {
+      var list = Array.isArray(args) ? args : [];
+      if (STATE.isGasHosted) {
+        var runner = google.script.run
+          .withSuccessHandler(function(res) { if (typeof onSuccess === 'function') onSuccess(res); })
+          .withFailureHandler(function(err) { if (typeof onFailure === 'function') onFailure(err); });
+        var fullArgs = [STATE.token].concat(list);
+        if (typeof runner[fnName] === 'function') {
+          runner[fnName].apply(runner, fullArgs);
+        } else if (typeof onFailure === 'function') {
+          onFailure(new Error('Onbekende functie: ' + fnName));
+        }
+        return;
+      }
+
+      if (!STATE.apiUrl || !STATE.token) {
+        document.getElementById('pwa-setup-box').classList.remove('hidden');
+        if (typeof onFailure === 'function') onFailure(new Error('App nog niet gekoppeld'));
+        return;
+      }
+
+      fetch(STATE.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: STATE.token, fn: fnName, args: list }),
+        redirect: 'follow'
+      })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(txt) {
+          var parsed;
+          try { parsed = JSON.parse(txt); }
+          catch (e) { throw new Error('Geen geldig API-antwoord (controleer implementatie-toegang)'); }
+          if (!parsed || parsed.ok !== true) {
+            throw new Error((parsed && parsed.error) || 'Onbekende fout');
+          }
+          if (typeof onSuccess === 'function') onSuccess(parsed.result);
+        })
+        .catch(function(err) {
+          if (typeof onFailure === 'function') onFailure(err);
+        });
+    }
+
+    function setDynamicGreeting(name) {
+      var h = new Date().getHours();
+      var g = h < 12 ? 'Goedemorgen' : (h < 18 ? 'Goedemiddag' : 'Goedenavond');
+      document.getElementById('greeting').textContent = name ? (g + ' ' + name) : g;
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2700);
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hashString(s) {
+      var h = 0;
+      var str = String(s || 'x');
+      for (var i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i);
+      return Math.abs(h);
+    }
+
+    function brandAvatarHtml(name, large) {
+      var clean = String(name || '?').replace(/[^a-zA-Z0-9\s]/g, ' ').trim();
+      var parts = clean.split(/\s+/).filter(Boolean);
+      var initials = parts.length >= 2
+        ? (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase()
+        : clean.slice(0, 2).toUpperCase();
+      if (!initials) initials = '?';
+      var grad = AVATAR_GRADIENTS[hashString(name) % AVATAR_GRADIENTS.length];
+      return '<div class="avatar' + (large ? ' lg' : '') + '" style="background:' + grad + ';">' + esc(initials) + '</div>';
+    }
+
+    function scoreRingHtml(score) {
+      var s = Math.max(0, Math.min(100, Number(score) || 0));
+      var r = 17;
+      var circ = 2 * Math.PI * r;
+      var offset = circ * (1 - s / 100);
+      var color = s >= 70 ? 'var(--green)' : (s >= 45 ? 'var(--amber)' : 'var(--text-3)');
+      return '<div class="ring-wrap">' +
+        '<svg viewBox="0 0 44 44">' +
+        '<circle class="ring-track" cx="22" cy="22" r="' + r + '"/>' +
+        '<circle class="ring-arc" cx="22" cy="22" r="' + r + '" stroke="' + color + '" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"/>' +
+        '</svg>' +
+        '<span class="ring-num" style="color:' + color + ';">' + s + '</span>' +
+        '</div>';
+    }
+
+    function bookmarkSvg() {
+      return '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+    }
+
+    function trashSvg() {
+      return '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+    }
+
+    function resolveItemByRef(kind, idx) {
+      if (kind === 'sheet') return STATE.activeSheetItem;
+      if (kind === 'hero' || Number(idx) === -1) return STATE.heroItem;
+      if (kind === 'wish') return (STATE.data && STATE.data.wishlistMatches) ? STATE.data.wishlistMatches[Number(idx)] : null;
+      if (kind === 'prot') return (STATE.data && STATE.data.beschermd) ? STATE.data.beschermd[Number(idx)] : null;
+      if (kind === 'inv') return STATE.renderedFacturen[Number(idx)] || null;
+      return STATE.renderedDeals[Number(idx)] || null;
+    }
+
+    function markeerActieOpgeruimd(item, actie, delayMs) {
+      if (!item) return;
+      var run = function() {
+        callApi('apiMarkeerActieUitgevoerd', [item.sender || '', item.subject || '', item.url || '', actie || 'actie'], function(res) {
+          if (res && res.verwijderd > 0) showToast('Mail direct uit je mailbox opgeruimd!');
+        });
+      };
+      if (delayMs && delayMs > 0) setTimeout(run, delayMs);
+      else run();
+    }
+
+    function switchTab(tab, idx, btn) {
+      STATE.activeTab = tab;
+      ['deals', 'facturen', 'wishlist', 'veiligheid'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      var ind = document.getElementById('dock-indicator');
+      if (ind) ind.style.transform = 'translateX(' + (idx * 100) + '%)';
+      var names = { deals: 'Deals', facturen: 'Facturen-kluis', wishlist: 'Wishlist', veiligheid: 'Schild & Beheer' };
+      var sbl = document.getElementById('scroll-bar-label');
+      if (sbl) sbl.textContent = names[tab] || 'Mail-Assistent';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function focusCurrentTabInput() {
+      var idMap = { deals: 'deal-search', facturen: 'inv-search', wishlist: 'wl-term', veiligheid: 'safe-term' };
+      var el = document.getElementById(idMap[STATE.activeTab] || 'deal-search');
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function() { el.focus(); }, 220);
+    }
+
+    function setDealFilter(f, btn) {
+      STATE.dealFilter = f;
+      document.querySelectorAll('#deal-chips .chip').forEach(function(c) { c.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderDeals();
+    }
+
+    function setCatFilter(cat, btn) {
+      STATE.catFilter = (STATE.catFilter === cat) ? '' : cat;
+      document.querySelectorAll('#cat-chips .chip').forEach(function(c) {
+        c.classList.toggle('active', c.dataset.cat === STATE.catFilter);
+      });
+      renderDeals();
+    }
+
+    function setInvFilter(f, btn) {
+      STATE.invFilter = f;
+      document.querySelectorAll('#inv-chips .chip').forEach(function(c) { c.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderFacturen();
+    }
+
+    function copyCode(code) {
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code)
+          .then(function() { showToast('Code ' + code + ' gekopieerd!'); })
+          .catch(function() { fallbackCopyCode(code); });
+      } else {
+        fallbackCopyCode(code);
+      }
+    }
+
+    function fallbackCopyCode(code) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('Code ' + code + ' gekopieerd!');
+      } catch (e) { showToast('Code: ' + code); }
+    }
+
+    function handleCopyCode(el, ev) {
+      if (ev) ev.stopPropagation();
+      copyCode(el.dataset.code || '');
+      var item = el.dataset.kind ? resolveItemByRef(el.dataset.kind, el.dataset.idx) : null;
+      if (item) markeerActieOpgeruimd(item, 'code', 0);
+    }
+
+    function handlePinClick(btn, ev) {
+      if (ev) ev.stopPropagation();
+      var idx = Number(btn.dataset.idx);
+      var item = idx === -1 ? STATE.heroItem : STATE.renderedDeals[idx];
+      if (!item) return;
+      togglePinItem(item, btn);
+    }
+
+    function togglePinItem(item, btn) {
+      var nieuw = !item.bewaard;
+      item.bewaard = nieuw;
+      item.status = nieuw ? 'Bewaard' : 'Interessant';
+      if (btn) btn.classList.toggle('saved', nieuw);
+      showToast(nieuw ? 'Deal vastgepind bij Bewaard' : 'Pin verwijderd');
+      updateSavedChip();
+      callApi('apiToggleBewaarDeal', [item.sender, item.subject, nieuw, item.url || ''], function(res) {
+        if (nieuw && res && res.verwijderd > 0) showToast('Bewaard in app & opgeruimd uit mailbox!');
+      }, function() {
+        item.bewaard = !nieuw;
+        if (btn) btn.classList.toggle('saved', !nieuw);
+        showToast('Kon status niet opslaan');
+      });
+    }
+
+    function handleDeleteItemClick(btn, ev) {
+      if (ev) ev.stopPropagation();
+      var item = resolveItemByRef(btn.dataset.kind || 'deal', btn.dataset.idx);
+      if (!item) return;
+      verwijderItemNu(item, btn.closest('.card, .hero-card'));
+    }
+
+    function verwijderItemNu(item, cardEl) {
+      if (!item) return;
+      if (cardEl) cardEl.classList.add('removing');
+      showToast('Verwijderen uit app & mailbox…');
+      callApi('apiVerwijderDeal', [item.sender || '', item.subject || '', item.url || ''], function(res) {
+        if (STATE.data) {
+          ['deals', 'wishlistMatches', 'beschermd'].forEach(function(key) {
+            if (Array.isArray(STATE.data[key])) {
+              STATE.data[key] = STATE.data[key].filter(function(x) { return x !== item; });
+            }
+          });
+        }
+        renderAll();
+        showToast(res && res.verwijderd > 0 ? 'Direct uit app & mailbox verwijderd!' : 'Verwijderd uit overzicht!');
+      }, function() {
+        if (cardEl) cardEl.classList.remove('removing');
+        showToast('Verwijderen mislukt');
+      });
+    }
+
+    /* Built-in iOS 27.3 Full-Height Mail Reader */
+    function handleOpenMailReader(el, ev) {
+      if (ev) ev.stopPropagation();
+      var item = resolveItemByRef(el.dataset.kind || 'sheet', el.dataset.idx);
+      if (!item) return;
+      var url = item.mailUrl || item.url || '';
+      openMailReader({
+        sender: item.sender || '',
+        subject: item.subject || item.bestandsnaam || '',
+        url: url,
+        datum: item.datum || '',
+        isInvoice: el.dataset.kind === 'inv',
+        sourceItem: item
+      });
+    }
+
+    function openMailReader(info) {
+      closeAllSheets();
+      STATE.activeReaderItem = info;
+      document.getElementById('reader-sender').textContent = info.sender || 'E-mail';
+      document.getElementById('reader-meta').textContent = info.datum ? (info.datum + ' · Laden…') : 'E-mail ophalen…';
+      document.getElementById('reader-subject').textContent = info.subject || '';
+      document.getElementById('reader-deal-btn').classList.add('hidden');
+      document.getElementById('reader-gmail-btn').classList.add('hidden');
+      document.getElementById('reader-status-pill').classList.add('hidden');
+      document.getElementById('reader-del-btn').classList.toggle('hidden', Boolean(info.isInvoice));
+      document.getElementById('reader-body').innerHTML = '<div class="skeleton" style="height:260px;"></div>';
+      document.getElementById('reader-sheet').classList.add('open');
+
+      callApi('apiHaalMailInhoud', [info.url || '', info.sender || '', info.subject || ''], function(res) {
+        if (!res || !res.ok) {
+          document.getElementById('reader-meta').textContent = 'Niet meer in Gmail';
+          var gBtn = document.getElementById('reader-gmail-btn');
+          if (res && res.gmailMobileUrl) {
+            gBtn.href = res.gmailMobileUrl;
+            gBtn.classList.remove('hidden');
+          }
+          document.getElementById('reader-body').innerHTML =
+            '<div class="glass empty">' + esc((res && res.error) || 'E-mail niet gevonden.') + '</div>';
+          return;
+        }
+
+        document.getElementById('reader-sender').textContent = res.sender || info.sender || 'E-mail';
+        document.getElementById('reader-meta').textContent = (res.datum || '') + (res.inTrash ? ' · In Prullenbak' : ' · In Inbox');
+        document.getElementById('reader-subject').textContent = res.subject || info.subject || '';
+
+        var dealBtn = document.getElementById('reader-deal-btn');
+        if (res.dealUrl) {
+          dealBtn.href = res.dealUrl;
+          dealBtn.classList.remove('hidden');
+        }
+        var gmailBtn = document.getElementById('reader-gmail-btn');
+        var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+        gmailBtn.href = isMobile ? (res.gmailMobileUrl || res.gmailDesktopUrl) : (res.gmailDesktopUrl || res.gmailMobileUrl);
+        gmailBtn.classList.remove('hidden');
+
+        var pill = document.getElementById('reader-status-pill');
+        pill.textContent = res.inTrash ? 'Prullenbak' : 'Inbox';
+        pill.classList.remove('hidden');
+
+        var bodyEl = document.getElementById('reader-body');
+        if (res.htmlBody && res.htmlBody.trim()) {
+          var wrappedHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<base target="_blank"><style>body{margin:0;padding:12px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;word-break:break-word;background:#fff;color:#111827;}img{max-width:100%!important;height:auto!important;}table{max-width:100%!important;}</style>' +
+            '</head><body>' + res.htmlBody + '</body></html>';
+          var frame = document.createElement('iframe');
+          frame.className = 'reader-frame';
+          frame.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+          frame.srcdoc = wrappedHtml;
+          bodyEl.innerHTML = '';
+          bodyEl.appendChild(frame);
+        } else {
+          bodyEl.innerHTML = '<div class="reader-plain">' + esc(res.plainBody || 'Geen tekstinhoud.') + '</div>';
+        }
+
+        if (res.attachments && res.attachments.length > 0) {
+          var attBar = document.createElement('div');
+          attBar.className = 'badge-row';
+          attBar.style.marginTop = '2px';
+          attBar.innerHTML = res.attachments.map(function(a) {
+            return '<span class="pill pill-muted">📎 ' + esc(a.name) + (a.sizeKb ? ' (' + a.sizeKb + ' KB)' : '') + '</span>';
+          }).join('');
+          bodyEl.appendChild(attBar);
+        }
+
+        // Voor normale deals/wishlist: als de mail nog in Inbox stond, ruim hem direct netjes op nadat hij geopend is!
+        if (!info.isInvoice && !res.inTrash && info.sourceItem) {
+          markeerActieOpgeruimd(info.sourceItem, 'gelezen', 800);
+        }
+      }, function(err) {
+        document.getElementById('reader-meta').textContent = 'Kon mail niet laden';
+        document.getElementById('reader-body').innerHTML =
+          '<div class="glass empty">Fout bij ophalen: ' + esc(err && err.message ? err.message : err) + '</div>';
+      });
+    }
+
+    function closeMailReader() {
+      document.getElementById('reader-sheet').classList.remove('open');
+      STATE.activeReaderItem = null;
+    }
+
+    function deleteActiveReaderMail() {
+      var info = STATE.activeReaderItem;
+      closeMailReader();
+      if (info && info.sourceItem) verwijderItemNu(info.sourceItem, null);
+    }
+
+    function openDealByIndex(idx) {
+      var item = idx === -1 ? STATE.heroItem : STATE.renderedDeals[idx];
+      if (item) openDetailSheet(item);
+    }
+
+    function openWishlistHit(idx) {
+      var d = STATE.data;
+      if (d && d.wishlistMatches && d.wishlistMatches[idx]) openDetailSheet(d.wishlistMatches[idx]);
+    }
+
+    function openDetailSheet(item) {
+      closeAppearanceSheet();
+      STATE.activeSheetItem = item;
+      var statsMap = (STATE.data && STATE.data.storeStats) || {};
+      var st = statsMap[String(item.sender || '').toLowerCase()] || null;
+      var verdict = '';
+      if (st && st.aantal90d > 0) {
+        if (st.aantal30d >= 5) verdict = 'Deze winkel mailt vrij vaak (' + st.aantal30d + '× per maand).';
+        else if (st.maxKorting90d > 0) verdict = 'Hoogste gemeten korting in 90 dagen: ' + st.maxKorting90d + '%.';
+        else verdict = 'Stuurde ' + st.aantal90d + ' mails in de afgelopen 90 dagen.';
+      } else {
+        verdict = 'Zeldzame aanbieding — deze winkel dook de afgelopen 90 dagen nog niet eerder op.';
+      }
+
+      var html = '<div class="card-row" style="align-items:center;">' +
+        brandAvatarHtml(item.sender, true) +
+        '<div class="card-body">' +
+        '<div class="sender" style="font-size:18px;">' + esc(item.sender) + '</div>' +
+        '<div style="font-size:12px;color:var(--text-2);margin-top:2px;">' + esc(item.categorie || 'Overig') +
+        (item.datum ? ' · ' + esc(item.datum) : '') + '</div>' +
+        '</div>' +
+        scoreRingHtml(item.score) +
+        '</div>' +
+        '<div style="font-size:15px;line-height:1.48;margin-top:14px;color:var(--text-1);">' + esc(item.subject) + '</div>' +
+        '<div class="badge-row" style="margin-top:12px;">' +
+        (item.korting ? '<span class="pill pill-green">' + esc(item.korting) + '</span>' : '') +
+        (item.einddatum ? '<span class="pill pill-amber">⏳ ' + esc(item.einddatum) + '</span>' : '') +
+        (item.signaal ? '<span class="pill pill-amber">' + esc(item.signaal) + '</span>' : '') +
+        '</div>';
+
+      if (item.code) {
+        html += '<div class="code-vault">' +
+          '<div><div style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;">Kortingscode</div>' +
+          '<div class="code-big">' + esc(item.code) + '</div></div>' +
+          '<button class="btn btn-primary" data-code="' + esc(item.code) + '" data-kind="sheet" data-idx="0" onclick="handleCopyCode(this, event)">Kopieer</button>' +
+          '</div>';
+      }
+
+      html += '<div class="history-box">' +
+        '<div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-2);">90-dagen Winkel-Radar</div>' +
+        '<div style="font-size:13px;color:var(--text-1);margin-top:4px;line-height:1.4;">' + esc(verdict) + '</div>' +
+        '<div class="hist-grid">' +
+        '<div class="hist-stat"><div class="hist-val">' + (st ? st.aantal90d : 1) + '×</div><div class="hist-lbl">Mails (90d)</div></div>' +
+        '<div class="hist-stat"><div class="hist-val">' + (st ? st.aantal30d : 1) + '×</div><div class="hist-lbl">Laatste 30d</div></div>' +
+        '<div class="hist-stat"><div class="hist-val" style="color:var(--green);">' + (st && st.maxKorting90d ? st.maxKorting90d + '%' : (item.korting || '–')) + '</div><div class="hist-lbl">Record 90d</div></div>' +
+        '</div></div>';
+
+      html += '<div class="actions" style="border-top:none;margin-top:16px;padding-top:0;">' +
+        '<button class="btn btn-primary" style="flex:1;" data-kind="sheet" data-idx="0" onclick="handleOpenMailReader(this, event)">Lees volledige mail</button>' +
+        '<button class="btn ' + (item.bewaard ? 'btn-amber' : '') + '" onclick="sheetTogglePin()">' + (item.bewaard ? 'Bewaard' : 'Bewaar') + '</button>' +
+        '</div>' +
+        '<div class="actions" style="border-top:none;margin-top:8px;padding-top:0;">' +
+        '<button class="btn" style="flex:1;" onclick="sheetVerwijder()">Verwijder uit mailbox</button>' +
+        '<button class="btn" style="flex:1;" onclick="sheetHerstel()">Herstel naar Inbox</button>' +
+        '</div>' +
+        '<div class="actions" style="border-top:none;margin-top:8px;padding-top:0;">' +
+        '<button class="btn btn-danger" style="flex:1;" onclick="sheetBlokkeer()">Blokkeer, Afmelden &amp; Wis alles</button>' +
+        '</div>';
+
+      document.getElementById('sheet-content').innerHTML = html;
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('sheet-panel').classList.add('open');
+    }
+
+    function closeDetailSheet() {
+      document.getElementById('sheet-panel').classList.remove('open');
+      if (!document.getElementById('appearance-panel').classList.contains('open')) {
+        document.getElementById('sheet-backdrop').classList.remove('open');
+      }
+    }
+
+    function sheetTogglePin() {
+      if (!STATE.activeSheetItem) return;
+      togglePinItem(STATE.activeSheetItem, null);
+      openDetailSheet(STATE.activeSheetItem);
+      renderDeals();
+    }
+
+    function sheetVerwijder() {
+      var item = STATE.activeSheetItem;
+      if (!item) return;
+      closeDetailSheet();
+      verwijderItemNu(item, null);
+    }
+
+    function sheetHerstel() {
+      var item = STATE.activeSheetItem;
+      if (!item) return;
+      showToast('Terugzetten naar je Inbox…');
+      callApi('apiHerstelMail', [item.sender, item.subject], function(res) {
+        showToast(res && res.ok ? 'Teruggezet naar je Inbox!' : 'Niet meer in Prullenbak gevonden');
+        closeDetailSheet();
+      }, function() { showToast('Herstellen mislukt'); });
+    }
+
+    function sheetBlokkeer() {
+      var item = STATE.activeSheetItem;
+      if (!item) return;
+      closeDetailSheet();
+      showToast('Blokkeren, afmelden & mailbox opschonen…');
+      callApi('apiBlokkeerEnAfmeld', [item.sender, item.subject || '', item.url || ''], function(res) {
+        var delTxt = (res && res.verwijderd > 0) ? (' · ' + res.verwijderd + ' mail(s) gewist') : '';
+        showToast((res && res.unsubscribed ? 'Geblokkeerd & RFC 8058 afgemeld' : item.sender + ' geblokkeerd') + delTxt);
+        loadData();
+      }, function() { showToast('Blokkeren mislukt'); });
+    }
+
+    function handleBlokkeer(btn) { blokkeerDeal(btn, btn.dataset.sender || ''); }
+    function handleToggleWish(input) { toggleWish(input.dataset.term || '', input.checked); }
+    function handleDeleteWish(btn) { deleteWish(btn, btn.dataset.term || ''); }
+    function handleQuickWhitelist(btn) { quickWhitelist(btn.dataset.sender || ''); }
+
+    function handleDeleteInvoiceMail(btn) {
+      btn.disabled = true;
+      btn.textContent = 'Opruimen…';
+      callApi('apiVerwijderFactuurMail', [btn.dataset.sender || '', btn.dataset.subject || '', btn.dataset.url || ''], function(res) {
+        btn.textContent = 'Mail gewist ✓';
+        showToast(res && res.verwijderd > 0 ? 'Factuur-mail uit mailbox verwijderd (PDF veilig in Drive)!' : 'Mail stond niet meer in Inbox');
+      }, function() {
+        btn.disabled = false;
+        btn.textContent = 'Verwijder mail';
+        showToast('Kon mail niet verwijderen');
+      });
+    }
+
+    function setBadge(id, count) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.textContent = count > 99 ? '99+' : String(count);
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function updateSavedChip() {
+      var deals = (STATE.data && STATE.data.deals) || [];
+      var cnt = deals.filter(function(x) { return x.bewaard; }).length;
+      var chip = document.getElementById('chip-saved');
+      if (chip) chip.textContent = cnt > 0 ? ('Bewaard (' + cnt + ')') : 'Bewaard';
+    }
+
+    function updatePwaInstallCard() {
+      var card = document.getElementById('pwa-install-card');
+      var txt = document.getElementById('pwa-banner-text');
+      var link = document.getElementById('pwa-banner-link');
+      if (!card) return;
+
+      if (STATE.isGasHosted) {
+        var connectUrl = getPwaConnectUrl();
+        if (connectUrl) {
+          txt.innerHTML = '<b>Zonder Google-balk openen</b>Zet de volwaardige iOS 27.3 app met eigen icoon op je beginscherm.';
+          link.href = connectUrl;
+          link.classList.remove('hidden');
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      } else if (!STATE.isStandalone && STATE.apiUrl && STATE.token) {
+        txt.innerHTML = '<b>Laatste stap voor balkvrij fullscreen</b>Tik onderin Safari op <b>Deel (⬆️)</b> → <b>Zet op beginscherm</b>.';
+        link.classList.add('hidden');
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    function loadData() {
+      if (!STATE.isGasHosted && (!STATE.apiUrl || !STATE.token)) {
+        document.getElementById('pwa-setup-box').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('pwa-setup-box').classList.add('hidden');
+      callApi('apiHaalAppData', [], function(data) {
+        STATE.data = data;
+        if (!STATE.isGasHosted) {
+          try { localStorage.setItem('mail_assistent_cache_v9', JSON.stringify(data)); } catch (e) {}
+        }
+        renderAll();
+      }, function(err) {
+        showToast('Kon data niet laden: ' + (err && err.message ? err.message : err));
+      });
+    }
+
+    function renderAll() {
+      var d = STATE.data;
+      if (!d) return;
+
+      setDynamicGreeting(d.userName || '');
+      document.getElementById('kpi-total').textContent = d.kpis.totaal;
+      document.getElementById('kpi-top').textContent = d.kpis.topDeals;
+      document.getElementById('kpi-facturen').textContent = d.kpis.facturen;
+      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v9' : 'Check triggers';
+      document.getElementById('hb-dot').style.background = d.heartbeat.gezond ? 'var(--green)' : 'var(--amber)';
+      document.getElementById('hb-detail').textContent = d.heartbeat.statusTekst;
+      if (d.sheetUrl) document.getElementById('sheet-link').href = d.sheetUrl;
+
+      setBadge('badge-deals', d.kpis.topDeals);
+      setBadge('badge-facturen', d.kpis.facturen);
+      setBadge('badge-wishlist', (d.wishlistMatches || []).length);
+      setBadge('badge-schild', (d.beschermd || []).length);
+      updatePwaInstallCard();
+
+      var bar = document.getElementById('insight-bar');
+      var ws = d.weekStats || { mailsDezeWeek: 0, minutenBespaard: 0, categorieen: [] };
+      var uncat = d.kpis.ongecategoriseerd || 0;
+      if (ws.mailsDezeWeek > 0 || uncat > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('insight-text').textContent = uncat > 0
+          ? (uncat + ' oude deals kun je in 1 tik opschonen & categoriseren')
+          : ('Deze week ~' + ws.minutenBespaard + ' min bespaard · ' + ws.mailsDezeWeek + ' mails weggewerkt');
+        document.getElementById('btn-cleanup-quick').classList.toggle('hidden', uncat === 0);
+      } else {
+        bar.classList.add('hidden');
+      }
+
+      var catEl = document.getElementById('cat-chips');
+      var cats = (ws.categorieen || []).filter(function(c) { return c.naam && c.naam !== 'Overig'; });
+      if (cats.length > 0) {
+        catEl.classList.remove('hidden');
+        catEl.innerHTML = cats.map(function(c) {
+          var active = STATE.catFilter === c.naam ? ' active' : '';
+          return '<button class="chip' + active + '" data-cat="' + esc(c.naam) + '" onclick="setCatFilter(this.dataset.cat, this)">' +
+            esc(c.naam) + ' <span style="opacity:0.65;">' + c.aantal + '</span></button>';
+        }).join('');
+      } else {
+        catEl.classList.add('hidden');
+      }
+
+      updateSavedChip();
+      renderDeals();
+      renderFacturen();
+      renderWishlist();
+      renderVeiligheid();
+    }
+
+    function renderHeroSpotlight(d, q) {
+      var slot = document.getElementById('hero-slot');
+      if (q || STATE.dealFilter !== 'all' || STATE.catFilter) {
+        slot.innerHTML = '';
+        STATE.heroItem = null;
+        return;
+      }
+      var candidate = (d.wishlistMatches && d.wishlistMatches.length > 0)
+        ? d.wishlistMatches[0]
+        : ((d.deals && d.deals.length > 0 && d.deals[0].score >= 50) ? d.deals[0] : null);
+
+      if (!candidate) {
+        slot.innerHTML = '';
+        STATE.heroItem = null;
+        return;
+      }
+
+      STATE.heroItem = candidate;
+      var isWish = /Wishlist/i.test(candidate.signaal || '');
+      slot.innerHTML = '<article class="glass hero-card" onclick="openDealByIndex(-1)">' +
+        '<div class="hero-eyebrow' + (isWish ? '' : ' top') + '">' +
+        (isWish ? 'Wishlist Spotlight' : 'Topdeal van vandaag') + '</div>' +
+        '<div class="hero-main">' +
+        '<div style="display:flex;gap:12px;min-width:0;flex:1;">' +
+        brandAvatarHtml(candidate.sender, true) +
+        '<div style="min-width:0;flex:1;">' +
+        '<div class="sender" style="font-size:17px;">' + esc(candidate.sender) + '</div>' +
+        '<div class="subject" style="-webkit-line-clamp:2;">' + esc(candidate.subject) + '</div>' +
+        (candidate.korting ? '<div class="hero-discount">' + esc(candidate.korting) + '</div>' : '') +
+        '</div></div>' +
+        scoreRingHtml(candidate.score) +
+        '</div>' +
+        '<div class="badge-row" style="margin-top:12px;">' +
+        (candidate.einddatum ? '<span class="pill pill-amber">⏳ ' + esc(candidate.einddatum) + '</span>' : '') +
+        (candidate.code ? '<button class="pill pill-purple" data-code="' + esc(candidate.code) + '" data-kind="hero" data-idx="-1" onclick="handleCopyCode(this, event)">CODE: ' + esc(candidate.code) + '</button>' : '') +
+        (candidate.signaal ? '<span class="pill pill-green">' + esc(candidate.signaal) + '</span>' : '') +
+        '</div>' +
+        '<div class="actions" style="border-top:1px solid var(--hairline);margin-top:13px;padding-top:12px;">' +
+        '<button class="btn btn-primary" data-kind="hero" data-idx="-1" onclick="handleOpenMailReader(this, event)">Lees mail</button>' +
+        '<button class="btn" onclick="event.stopPropagation();openDealByIndex(-1)">Details</button>' +
+        '<button class="trash-btn" style="margin-left:auto;" title="Verwijder uit app & mailbox" data-kind="hero" data-idx="-1" onclick="handleDeleteItemClick(this, event)">' + trashSvg() + '</button>' +
+        '</div></article>';
+    }
+
+    function renderDeals() {
+      var d = STATE.data;
+      if (!d) return;
+      var q = (document.getElementById('deal-search').value || '').toLowerCase().trim();
+
+      renderHeroSpotlight(d, q);
+
+      var whWrap = document.getElementById('wishlist-hits-wrap');
+      var whList = document.getElementById('wishlist-hits-list');
+      var hits = (d.wishlistMatches || []).filter(function(item) {
+        if (STATE.heroItem && item === STATE.heroItem) return false;
+        return !q || (item.sender + ' ' + item.subject + ' ' + (item.code || '')).toLowerCase().indexOf(q) !== -1;
+      });
+      whWrap.classList.toggle('hidden', hits.length === 0);
+      whList.innerHTML = hits.map(function(item) {
+        var origIdx = (d.wishlistMatches || []).indexOf(item);
+        return '<div class="swipe-wrap" data-kind="wish" data-idx="' + origIdx + '">' +
+          '<div class="swipe-bg"></div>' +
+          '<article class="glass card clickable accent-gold" onclick="openWishlistHit(' + origIdx + ')">' +
+          '<div class="card-row">' +
+          brandAvatarHtml(item.sender, false) +
+          '<div class="card-body">' +
+          '<div class="sender">' + esc(item.sender) + '</div>' +
+          '<div class="subject">' + esc(item.subject) + '</div>' +
+          '<div class="badge-row">' +
+          (item.korting ? '<span class="pill pill-amber">' + esc(item.korting) + '</span>' : '') +
+          (item.einddatum ? '<span class="pill pill-amber">⏳ ' + esc(item.einddatum) + '</span>' : '') +
+          (item.code ? '<button class="pill pill-purple" data-code="' + esc(item.code) + '" data-kind="wish" data-idx="' + origIdx + '" onclick="handleCopyCode(this, event)">CODE: ' + esc(item.code) + '</button>' : '') +
+          '</div></div>' +
+          '<div class="card-right">' +
+          scoreRingHtml(item.score) +
+          '<button class="trash-btn" title="Verwijder uit app & mailbox" data-kind="wish" data-idx="' + origIdx + '" onclick="handleDeleteItemClick(this, event)">' + trashSvg() + '</button>' +
+          '</div></div></article></div>';
+      }).join('');
+
+      var filtered = (d.deals || []).filter(function(item) {
+        if (STATE.heroItem && item === STATE.heroItem) return false;
+        if (q && (item.sender + ' ' + item.subject + ' ' + item.categorie + ' ' + (item.code || '')).toLowerCase().indexOf(q) === -1) return false;
+        if (STATE.catFilter && item.categorie !== STATE.catFilter) return false;
+        if (STATE.dealFilter === 'saved' && !item.bewaard) return false;
+        if (STATE.dealFilter === 'top' && item.score < 50) return false;
+        if (STATE.dealFilter === 'codes' && !item.code) return false;
+        if (STATE.dealFilter === 'rare' && (item.signaal || '').indexOf('Zeldzame') === -1 && (item.signaal || '').indexOf('Beste korting') === -1) return false;
+        return true;
+      });
+
+      STATE.renderedDeals = filtered.slice(0, 50);
+      document.getElementById('deal-count').textContent = filtered.length + ' items';
+      document.getElementById('deals-heading').textContent = STATE.catFilter
+        ? STATE.catFilter
+        : (STATE.dealFilter === 'saved' ? 'Bewaarde deals' : 'Actuele aanbiedingen');
+
+      var listEl = document.getElementById('deals-list');
+      if (STATE.renderedDeals.length === 0) {
+        listEl.innerHTML = '<div class="glass empty">Geen deals gevonden voor dit filter.</div>';
+        return;
+      }
+
+      listEl.innerHTML = STATE.renderedDeals.map(function(item, idx) {
+        return '<div class="swipe-wrap" data-kind="deal" data-idx="' + idx + '">' +
+          '<div class="swipe-bg"></div>' +
+          '<article class="glass card clickable' + (item.bewaard ? ' accent-gold' : '') + '" onclick="openDealByIndex(' + idx + ')">' +
+          '<div class="card-row">' +
+          brandAvatarHtml(item.sender, false) +
+          '<div class="card-body">' +
+          '<div class="sender-line"><span class="sender">' + esc(item.sender) + '</span></div>' +
+          '<div class="subject">' + esc(item.subject) + '</div>' +
+          '<div class="badge-row">' +
+          (item.korting ? '<span class="pill pill-green">' + esc(item.korting) + '</span>' : '') +
+          (item.einddatum ? '<span class="pill pill-amber">⏳ ' + esc(item.einddatum) + '</span>' : (item.urgentie ? '<span class="pill pill-amber">' + esc(item.urgentie) + '</span>' : '')) +
+          (item.code ? '<button class="pill pill-purple" data-code="' + esc(item.code) + '" data-kind="deal" data-idx="' + idx + '" onclick="handleCopyCode(this, event)">CODE: ' + esc(item.code) + '</button>' : '') +
+          (item.signaal ? '<span class="pill pill-green">' + esc(item.signaal) + '</span>' : '') +
+          '<span class="pill pill-muted">' + esc(item.categorie || 'Overig') + '</span>' +
+          '</div></div>' +
+          '<div class="card-right">' +
+          scoreRingHtml(item.score) +
+          '<div class="card-quick-actions">' +
+          '<button class="pin-btn' + (item.bewaard ? ' saved' : '') + '" title="Bewaar deal" data-idx="' + idx + '" onclick="handlePinClick(this, event)">' + bookmarkSvg() + '</button>' +
+          '<button class="trash-btn" title="Verwijder uit app & mailbox" data-kind="deal" data-idx="' + idx + '" onclick="handleDeleteItemClick(this, event)">' + trashSvg() + '</button>' +
+          '</div></div></div></article></div>';
+      }).join('');
+    }
+
+    function renderFacturen() {
+      var d = STATE.data;
+      if (!d) return;
+
+      var driveBtn = document.getElementById('btn-drive-folder');
+      if (driveBtn) {
+        if (d.driveFolderUrl) { driveBtn.href = d.driveFolderUrl; driveBtn.classList.remove('hidden'); }
+        else driveBtn.classList.add('hidden');
+      }
+
+      var bf = d.backfill || {};
+      var bfBox = document.getElementById('backfill-status-box');
+      var scanAllBtn = document.getElementById('btn-scan-all');
+      clearTimeout(window.__bfPoll);
+      if (bf.actief) {
+        if (scanAllBtn) { scanAllBtn.disabled = true; scanAllBtn.textContent = 'Mailbox-scan loopt…'; }
+        bfBox.classList.remove('hidden');
+        bfBox.innerHTML =
+          '<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--green);">' +
+          '<span class="live-dot"></span><span>Volledige mailbox-scan draait op de achtergrond</span></div>' +
+          '<div style="font-size:12px;color:var(--text-2);margin-top:5px;"><b>' + (bf.gescandThreads || 0) + '</b> PDF-mails gescand · <b>' + (bf.gevondenFacturen || 0) + '</b> facturen opgeslagen (batch #' + (bf.batches || 1) + ').</div>' +
+          '<div style="display:flex;gap:8px;margin-top:9px;">' +
+          '<button class="btn" style="padding:6px 12px;font-size:12px;" onclick="loadData()">Ververs status</button>' +
+          '<button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="stopFullMailboxBackfill()">Pauzeer</button></div>';
+        window.__bfPoll = setTimeout(function() {
+          if (STATE.data && STATE.data.backfill && STATE.data.backfill.actief) loadData();
+        }, 25000);
+      } else if (bf.klaar) {
+        if (scanAllBtn) { scanAllBtn.disabled = false; scanAllBtn.textContent = 'Opnieuw volledig scannen'; }
+        bfBox.classList.remove('hidden');
+        bfBox.innerHTML = '<div style="font-size:12px;color:var(--green);font-weight:700;">✓ Complete mailbox gearchiveerd (' + (bf.gescandThreads || 0) + ' PDF-mails · ' + (bf.gevondenFacturen || 0) + ' facturen).</div>';
+      } else {
+        if (scanAllBtn) { scanAllBtn.disabled = false; scanAllBtn.textContent = 'Scan complete mailbox (1×)'; }
+        bfBox.classList.add('hidden');
+      }
+
+      var q = (document.getElementById('inv-search').value || '').toLowerCase().trim();
+      var list = (d.facturen || []).filter(function(f) {
+        if (STATE.invFilter !== 'all' && f.type !== STATE.invFilter) return false;
+        if (q && (f.sender + ' ' + f.subject + ' ' + f.bestandsnaam + ' ' + f.datum + ' ' + (f.bedrag || '')).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      STATE.renderedFacturen = list;
+      var el = document.getElementById('facturen-list');
+      if (list.length === 0) {
+        el.innerHTML = '<div class="glass empty">Nog geen facturen in je kluis.<br>Tik hierboven op <b>Scan complete mailbox (1×)</b> om al je facturen te verzamelen.</div>';
+        return;
+      }
+      el.innerHTML = list.map(function(f, fIdx) {
+        return '<article class="glass card">' +
+          '<div class="card-row">' +
+          brandAvatarHtml(f.sender, false) +
+          '<div class="card-body">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
+          '<div class="sender">' + esc(f.sender) + '</div>' +
+          (f.bedrag ? '<span class="pill pill-green" style="flex-shrink:0;">' + esc(f.bedrag) + '</span>' : '') +
+          '</div>' +
+          '<div class="subject">' + esc(f.subject || f.bestandsnaam) + '</div>' +
+          '<div class="badge-row"><span class="pill pill-muted">' + esc(f.type || 'Factuur') + '</span>' +
+          '<span class="pill pill-muted">' + esc(f.datum) + '</span></div>' +
+          '</div></div>' +
+          '<div class="actions">' +
+          (f.pdfUrl ? '<a class="btn btn-primary" href="' + esc(f.pdfUrl) + '" target="_blank" rel="noopener">Open PDF ↗</a>' : '') +
+          '<button class="btn" data-kind="inv" data-idx="' + fIdx + '" onclick="handleOpenMailReader(this, event)">Lees mail</button>' +
+          '<button class="btn" data-sender="' + esc(f.sender) + '" data-subject="' + esc(f.subject || '') + '" data-url="' + esc(f.mailUrl || '') + '" onclick="handleDeleteInvoiceMail(this)">Verwijder mail</button>' +
+          '</div></article>';
+      }).join('');
+    }
+
+    function renderWishlist() {
+      var d = STATE.data;
+      if (!d) return;
+      var el = document.getElementById('wishlist-manage-list');
+      var list = d.wishlist || [];
+      if (list.length === 0) {
+        el.innerHTML = '<div class="glass empty">Je Wishlist is nog leeg. Voeg hierboven je eerste merk toe!</div>';
+        return;
+      }
+      el.innerHTML = list.map(function(w) {
+        var conds = [];
+        if (w.maxPrijs !== null) conds.push('Max €' + w.maxPrijs);
+        if (w.minKorting !== null) conds.push('Min ' + w.minKorting + '%');
+        return '<article class="glass card" style="padding:13px 15px;">' +
+          '<div class="card-row" style="align-items:center;">' +
+          brandAvatarHtml(w.zoekterm, false) +
+          '<div class="card-body"><div class="sender">' + esc(w.zoekterm) + '</div>' +
+          '<div class="subject">' + (conds.length ? conds.join(' · ') : 'Elke aanbieding') + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<label class="switch"><input type="checkbox" ' + (w.actief ? 'checked' : '') + ' data-term="' + esc(w.zoekterm) + '" onchange="handleToggleWish(this)" /><span class="slider"></span></label>' +
+          '<button class="btn btn-danger" style="padding:6px 10px;" data-term="' + esc(w.zoekterm) + '" onclick="handleDeleteWish(this)">✕</button>' +
+          '</div></div></article>';
+      }).join('');
+    }
+
+    function renderVeiligheid() {
+      var d = STATE.data;
+      if (!d) return;
+      var pEl = document.getElementById('protected-list');
+      var prot = d.beschermd || [];
+      pEl.innerHTML = prot.length === 0
+        ? '<div class="glass empty">Geen belangrijke mails geraakt — alles staat veilig in je Inbox!</div>'
+        : prot.map(function(p, pIdx) {
+            return '<article class="glass card accent-red">' +
+              '<div class="card-row">' +
+              brandAvatarHtml(p.sender, false) +
+              '<div class="card-body">' +
+              '<div class="sender">' + esc(p.sender) + '</div>' +
+              '<div class="subject">' + esc(p.subject) + '</div>' +
+              '<div class="badge-row"><span class="pill pill-red">' + esc(p.signaal || 'Beschermd') + '</span></div>' +
+              '</div></div>' +
+              '<div class="actions">' +
+              '<button class="btn btn-primary" data-kind="prot" data-idx="' + pIdx + '" onclick="handleOpenMailReader(this, event)">Lees mail</button>' +
+              '<button class="btn btn-success" data-sender="' + esc(p.sender) + '" onclick="handleQuickWhitelist(this)">Altijd in Inbox</button>' +
+              '<button class="btn btn-danger" data-kind="prot" data-idx="' + pIdx + '" onclick="handleDeleteItemClick(this, event)">Verwijder</button>' +
+              '</div></article>';
+          }).join('');
+
+      var sEl = document.getElementById('spammers-list');
+      var sp = d.topSpammers || [];
+      sEl.innerHTML = sp.length === 0
+        ? '<div class="glass empty" style="padding:20px;">Geen opvallende veelzenders deze week!</div>'
+        : sp.map(function(x) {
+            return '<article class="glass card" style="padding:13px 15px;">' +
+              '<div class="card-row" style="align-items:center;">' +
+              brandAvatarHtml(x.sender, false) +
+              '<div class="card-body"><div class="sender">' + esc(x.sender) + '</div><div class="subject">' + x.aantal + ' mails in 7 dagen</div></div>' +
+              '<button class="btn btn-danger" data-sender="' + esc(x.sender) + '" onclick="handleBlokkeer(this)">Afmelden &amp; Wis</button>' +
+              '</div></article>';
+          }).join('');
+
+      var wEl = document.getElementById('whitelist-list');
+      wEl.innerHTML = (d.whitelist || []).map(function(w) {
+        return '<article class="glass card" style="padding:11px 15px;">' +
+          '<div class="card-row" style="align-items:center;">' +
+          '<div class="card-body"><div class="sender" style="font-size:14.5px;">' + esc(w.term) + '</div>' +
+          '<div class="subject" style="font-size:12px;">' + esc(w.reden || 'Beschermde afzender') + '</div></div>' +
+          '<span class="pill pill-green">Beschermd</span></div></article>';
+      }).join('');
+    }
+
+    function syncNow(onDone) {
+      var btn = document.getElementById('btn-sync');
+      if (btn) btn.classList.add('spinning');
+      if (!onDone) showToast('Bezig met opruimen & vernieuwen…');
+      callApi('apiNuVerwerken', [], function(data) {
+        if (btn) btn.classList.remove('spinning');
+        STATE.data = data;
+        if (!STATE.isGasHosted) {
+          try { localStorage.setItem('mail_assistent_cache_v9', JSON.stringify(data)); } catch (e) {}
+        }
+        renderAll();
+        if (typeof onDone === 'function') onDone();
+        showToast('Inbox opgeruimd & bijgewerkt!');
+      }, function(err) {
+        if (btn) btn.classList.remove('spinning');
+        if (typeof onDone === 'function') onDone();
+        showToast('Fout: ' + (err && err.message ? err.message : err));
+      });
+    }
+
+    function runCleanup() {
+      showToast('Oude sterretjes & categorieën opschonen…');
+      callApi('apiSchoonEnHercategoriseer', [], function(res) {
+        if (res && res.data) { STATE.data = res.data; renderAll(); }
+        showToast('Opgeschoond: ' + res.gecategoriseerd + ' gecategoriseerd, ' + res.opgeschoondeNamen + ' namen netjes!');
+      }, function(err) { showToast('Opschonen mislukt: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function startFullMailboxBackfill() {
+      var btn = document.getElementById('btn-scan-all');
+      if (btn) { btn.disabled = true; btn.textContent = 'Starten…'; }
+      showToast('Volledige mailbox-scan gestart…');
+      callApi('apiStartVolledigeFactuurBackfill', [], function(res) {
+        if (res && res.data) { STATE.data = res.data; renderAll(); }
+        var bf = (res && res.backfill) || {};
+        showToast(bf.klaar
+          ? ('Klaar! ' + (bf.gevondenFacturen || 0) + ' facturen in Drive!')
+          : ('Eerste ' + (bf.gescandThreads || 0) + ' mails gescand — rest loopt automatisch door!'));
+      }, function(err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Scan complete mailbox (1×)'; }
+        showToast('Fout: ' + (err && err.message ? err.message : err));
+      });
+    }
+
+    function stopFullMailboxBackfill() {
+      showToast('Scan pauzeren…');
+      callApi('apiStopVolledigeFactuurBackfill', [], function(res) {
+        if (res && res.data) { STATE.data = res.data; renderAll(); }
+        showToast('Volledige mailbox-scan gepauzeerd');
+      }, function() { showToast('Pauzeren mislukt'); });
+    }
+
+    function scanFacturen(dagen) {
+      var b14 = document.getElementById('btn-scan-inv');
+      if (b14) b14.disabled = true;
+      showToast('Recente Gmail-facturen scannen…');
+      callApi('apiScanFacturen', [dagen || 14], function(res) {
+        if (b14) b14.disabled = false;
+        showToast(res.count + ' nieuwe PDF(s) opgeslagen in Drive!');
+        loadData();
+      }, function(err) {
+        if (b14) b14.disabled = false;
+        showToast('Fout: ' + (err && err.message ? err.message : err));
+      });
+    }
+
+    function blokkeerDeal(btn, sender) {
+      var card = btn.closest('.card');
+      if (card) card.classList.add('removing');
+      showToast('Blokkeren, afmelden & mailbox opschonen…');
+      callApi('apiBlokkeerEnAfmeld', [sender, '', ''], function(res) {
+        if (card) setTimeout(function() { card.remove(); }, 220);
+        var delTxt = (res && res.verwijderd > 0) ? (' · ' + res.verwijderd + ' mail(s) gewist') : '';
+        showToast((res && res.unsubscribed ? 'Geblokkeerd & RFC 8058 afgemeld' : sender + ' geblokkeerd') + delTxt);
+      }, function() {
+        if (card) card.classList.remove('removing');
+        showToast('Blokkeren mislukt');
+      });
+    }
+
+    function addWishlist() {
+      var term = document.getElementById('wl-term').value.trim();
+      var price = document.getElementById('wl-price').value.trim();
+      var pct = document.getElementById('wl-pct').value.trim();
+      if (!term) { showToast('Vul eerst een merk of product in'); return; }
+      callApi('apiVoegWishlistToe', [term, price, pct], function() {
+        document.getElementById('wl-term').value = '';
+        document.getElementById('wl-price').value = '';
+        document.getElementById('wl-pct').value = '';
+        showToast('"' + term + '" toegevoegd aan Wishlist!');
+        loadData();
+      }, function(err) { showToast('Toevoegen mislukt: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function toggleWish(term, checked) {
+      callApi('apiToggleWishlist', [term, checked],
+        function() { showToast(checked ? 'Geactiveerd' : 'Gepauzeerd'); },
+        function(err) { showToast('Wijzigen mislukt: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function deleteWish(btn, term) {
+      var card = btn.closest('.card');
+      if (card) card.classList.add('removing');
+      callApi('apiVerwijderWishlist', [term], function() {
+        if (card) setTimeout(function() { card.remove(); }, 200);
+        showToast('Verwijderd uit Wishlist');
+      }, function() {
+        if (card) card.classList.remove('removing');
+        showToast('Verwijderen mislukt');
+      });
+    }
+
+    function addWhitelist() {
+      var input = document.getElementById('safe-term');
+      var term = input.value.trim();
+      if (!term) return;
+      quickWhitelist(term);
+      input.value = '';
+    }
+
+    function quickWhitelist(term) {
+      callApi('apiVoegWhitelistToe', [term, 'Toegevoegd via iOS 27.3 App'], function() {
+        showToast('"' + term + '" staat veilig op je Whitelist!');
+        loadData();
+      }, function(err) { showToast('Whitelist mislukt: ' + (err && err.message ? err.message : err)); });
+    }
+
+    /* iOS 27 Uniform Hard Scroll-Edge Top Bar Controller */
+    function initScrollEdgeBar() {
+      var bar = document.getElementById('scroll-edge-bar');
+      if (!bar) return;
+      window.addEventListener('scroll', function() {
+        bar.classList.toggle('visible', window.scrollY > 36);
+      }, { passive: true });
+    }
+
+    /* iOS 27 Native Swipe Actions on Deal Cards (Left = Wis, Right = Bewaar) */
+    function initSwipeCards() {
+      var activeWrap = null;
+      var activeCard = null;
+      var activeBg = null;
+      var sx = 0, sy = 0, dx = 0;
+      var swiping = false;
+      var SWIPE_TRIGGER = 86;
+
+      document.addEventListener('touchstart', function(e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        var wrap = e.target && e.target.closest ? e.target.closest('.swipe-wrap') : null;
+        if (!wrap) return;
+        activeWrap = wrap;
+        activeCard = wrap.querySelector('.card');
+        activeBg = wrap.querySelector('.swipe-bg');
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        dx = 0;
+        swiping = false;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', function(e) {
+        if (!activeWrap || !activeCard || !e.touches || e.touches.length !== 1) return;
+        var curX = e.touches[0].clientX - sx;
+        var curY = Math.abs(e.touches[0].clientY - sy);
+        if (!swiping) {
+          if (Math.abs(curX) < 14) return;
+          if (curY > Math.abs(curX) * 0.72) { activeWrap = null; return; }
+          swiping = true;
+          activeCard.classList.add('swiping');
+        }
+        dx = Math.max(-130, Math.min(130, curX));
+        activeCard.style.transform = 'translateX(' + dx + 'px)';
+        if (activeBg) {
+          activeBg.classList.toggle('show-left', dx < -20);
+          activeBg.classList.toggle('show-right', dx > 20);
+          activeBg.textContent = dx < -20 ? '🗑️ Wis uit mailbox' : (dx > 20 ? '🔖 Bewaar' : '');
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', function() {
+        if (!activeWrap || !activeCard) return;
+        var wrap = activeWrap;
+        var card = activeCard;
+        var bg = activeBg;
+        var finalDx = dx;
+        activeWrap = null; activeCard = null; activeBg = null;
+        card.classList.remove('swiping');
+        if (!swiping) return;
+        swiping = false;
+
+        var item = resolveItemByRef(wrap.dataset.kind || 'deal', wrap.dataset.idx);
+        if (finalDx <= -SWIPE_TRIGGER && item) {
+          verwijderItemNu(item, card);
+          return;
+        }
+        if (finalDx >= SWIPE_TRIGGER && item && wrap.dataset.kind === 'deal') {
+          card.style.transform = '';
+          if (bg) { bg.classList.remove('show-left', 'show-right'); bg.textContent = ''; }
+          togglePinItem(item, card.querySelector('.pin-btn'));
+          return;
+        }
+        card.style.transform = '';
+        if (bg) { bg.classList.remove('show-left', 'show-right'); bg.textContent = ''; }
+      }, { passive: true });
+    }
+
+    /* Native-Feel iOS 27.3 Liquid Glass Pull-to-Refresh */
+    function initPullToRefresh() {
+      var pill = document.getElementById('ptr-indicator');
+      var textEl = document.getElementById('ptr-text');
+      var iconEl = document.getElementById('ptr-icon');
+      var shell = document.getElementById('app-shell');
+      if (!pill || !shell) return;
+
+      var ARROW_SVG = '<svg id="ptr-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
+      var SPIN_SVG = '<svg id="ptr-svg" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+      var THRESHOLD = 62;
+      var startY = 0, startX = 0, tracking = false, pulling = false, refreshing = false, currentPull = 0;
+
+      function resetPill() {
+        refreshing = false; pulling = false; tracking = false; currentPull = 0;
+        pill.classList.remove('pulling', 'ready', 'refreshing');
+        pill.style.transform = ''; pill.style.opacity = '';
+        shell.classList.add('ptr-animating'); shell.style.transform = '';
+        setTimeout(function() {
+          shell.classList.remove('ptr-animating');
+          if (!refreshing) { iconEl.innerHTML = ARROW_SVG; textEl.textContent = 'Trek om te vernieuwen'; }
+        }, 320);
+      }
+
+      document.addEventListener('touchstart', function(e) {
+        if (refreshing || !e.touches || e.touches.length !== 1) return;
+        if (document.getElementById('sheet-panel').classList.contains('open')) return;
+        if (document.getElementById('appearance-panel').classList.contains('open')) return;
+        if (document.getElementById('reader-sheet').classList.contains('open')) return;
+        if (window.scrollY > 2) return;
+        var tgt = e.target;
+        if (tgt && tgt.closest && tgt.closest('.chips, input, textarea, select')) return;
+        startY = e.touches[0].clientY; startX = e.touches[0].clientX;
+        tracking = true; pulling = false; currentPull = 0;
+        shell.classList.remove('ptr-animating');
+      }, { passive: true });
+
+      document.addEventListener('touchmove', function(e) {
+        if (!tracking || refreshing || !e.touches || e.touches.length !== 1) return;
+        var dy = e.touches[0].clientY - startY;
+        var dx = Math.abs(e.touches[0].clientX - startX);
+        if (!pulling) {
+          if (dy < 8) return;
+          if (dx > dy * 0.85 || window.scrollY > 2) { tracking = false; return; }
+          pulling = true; pill.classList.add('pulling');
+        }
+        if (dy <= 0) { currentPull = 0; pill.style.opacity = '0'; shell.style.transform = ''; return; }
+        e.preventDefault();
+        currentPull = Math.min(110, Math.pow(dy, 0.82) * 1.45);
+        var progress = Math.min(1, currentPull / THRESHOLD);
+        var pillY = -74 + (progress * 74);
+        pill.style.opacity = String(Math.min(1, progress * 1.25));
+        pill.style.transform = 'translate(-50%, ' + pillY.toFixed(1) + 'px) scale(' + (0.92 + progress * 0.08).toFixed(3) + ')';
+        shell.style.transform = 'translateY(' + (currentPull * 0.42).toFixed(1) + 'px)';
+        var svg = document.getElementById('ptr-svg');
+        if (svg) svg.style.transform = 'rotate(' + (progress >= 1 ? 180 : Math.round(progress * 180)) + 'deg)';
+        var isReady = currentPull >= THRESHOLD;
+        pill.classList.toggle('ready', isReady);
+        textEl.textContent = isReady ? 'Laat los om op te ruimen' : 'Trek om te vernieuwen';
+      }, { passive: false });
+
+      document.addEventListener('touchend', function() {
+        if (!tracking) return;
+        tracking = false;
+        if (!pulling) return;
+        pulling = false; pill.classList.remove('pulling');
+        if (currentPull >= THRESHOLD) {
+          refreshing = true;
+          pill.classList.remove('ready'); pill.classList.add('refreshing');
+          pill.style.transform = ''; pill.style.opacity = '';
+          iconEl.innerHTML = SPIN_SVG;
+          textEl.textContent = 'Mailbox scannen & vernieuwen…';
+          shell.classList.add('ptr-animating'); shell.style.transform = 'translateY(42px)';
+          syncNow(function() { resetPill(); });
+        } else {
+          resetPill();
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchcancel', function() { if (pulling || tracking) resetPill(); }, { passive: true });
+    }
+
+    document.getElementById('wl-term').addEventListener('keydown', function(e) { if (e.key === 'Enter') addWishlist(); });
+    document.getElementById('safe-term').addEventListener('keydown', function(e) { if (e.key === 'Enter') addWhitelist(); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { closeMailReader(); closeAllSheets(); }
+    });
+
+    initScrollEdgeBar();
+    initSwipeCards();
+    initPullToRefresh();
+    loadData();
+  </script>
+</body>
+</html>
