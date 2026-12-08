@@ -507,6 +507,10 @@
       border-color: rgba(255,255,255,0.28); color: #ffffff;
       box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 8px 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45);
     }
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #40a7ff 0%, var(--accent-solid) 100%);
+      filter: brightness(1.06);
+    }
     .btn-danger { color: var(--red); background: var(--red-bg); border-color: rgba(255, 69, 58, 0.30); }
     .btn-success { color: var(--green); background: var(--green-bg); border-color: rgba(48, 209, 88, 0.30); }
     .btn-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(255, 214, 10, 0.32); }
@@ -810,24 +814,27 @@
     </header>
 
     <!-- Zero-Banner PWA Upgrade Banner (only shown inside Google Apps Script or non-standalone Safari) -->
-    <section id="pwa-install-card" class="glass pwa-banner hidden">
+    <section id="pwa-install-card" class="glass pwa-banner hidden" style="flex-direction:column;align-items:stretch;gap:10px;">
       <div class="pwa-banner-text" id="pwa-banner-text">
         <b>Zonder Google-balk openen</b>
-        Installeer de volwaardige iOS 27.3 app met eigen icoon.
+        Kopieer je koppelsleutel in 1 tik en plak hem 1× in je balkvrije iOS 27.3 app.
       </div>
-      <a id="pwa-banner-link" class="btn btn-primary" style="flex-shrink:0;padding:8px 13px;font-size:12px;" href="#" target="_blank" rel="noopener">Installeer ↗</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="pwa-copy-key-btn" class="btn btn-primary" style="flex:1;padding:8px 13px;font-size:12.5px;" onclick="copyPairingKey()">Kopieer koppelsleutel</button>
+        <a id="pwa-banner-link" class="btn" style="padding:8px 13px;font-size:12.5px;" href="#" target="_blank" rel="noopener">Open app ↗</a>
+      </div>
     </section>
 
-    <!-- Unpaired Standalone Setup Box (only shown if standalone PWA opened without pairing link) -->
+    <!-- Unpaired Standalone Setup Box (1-tap clipboard paste or single smart link/key input) -->
     <section id="pwa-setup-box" class="glass card hidden" style="margin-bottom:14px;">
-      <div class="sender" style="font-size:17px;">Koppel jouw Mail-Assistent</div>
+      <div class="sender" style="font-size:17px;">Koppel jouw Mail-Assistent (1×)</div>
       <div class="subject" style="-webkit-line-clamp:4;margin-top:6px;">
-        Open je bestaande Google Apps Script app 1× en tik op <b>Installeer zonder Google-balk</b>, of plak hieronder je persoonlijke koppeling.
+        Open je oude app 1× → tik op <b>Kopieer koppelsleutel</b> → kom terug naar deze app en tik hieronder op <b>Plak &amp; Koppel</b>.
       </div>
       <div class="form-grid" style="margin-top:12px;">
-        <input id="setup-url" class="glass-input form-full" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        <input id="setup-token" class="glass-input form-full" type="password" placeholder="32-tekens geheim token" />
-        <button class="btn btn-primary form-full" onclick="saveManualPairing()">Koppelen &amp; Laden</button>
+        <button class="btn btn-primary form-full" style="padding:12px;" onclick="pasteAndPair()">Plak uit klembord &amp; Koppel</button>
+        <input id="setup-magic" class="glass-input form-full" type="text" placeholder="Of plak hier handmatig je koppel-link of sleutel…" oninput="tryAutoPairInput()" />
+        <button class="btn form-full" onclick="saveManualPairing()">Koppelen &amp; Laden</button>
       </div>
     </section>
 
@@ -1266,18 +1273,112 @@
       closeAppearanceSheet();
     }
 
-    function saveManualPairing() {
-      var u = (document.getElementById('setup-url').value || '').trim();
-      var t = (document.getElementById('setup-token').value || '').trim();
-      if (!u || !t) { showToast('Vul zowel je Web App URL als token in'); return; }
-      STATE.apiUrl = u;
-      STATE.token = t;
+    function copyPairingKey() {
+      var url = getPwaConnectUrl();
+      if (!url) { showToast('Koppelsleutel nog niet beschikbaar'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(function() { showToast('Koppelsleutel gekopieerd! Plak hem in je nieuwe app.'); })
+          .catch(function() { fallbackCopyCode(url); showToast('Koppelsleutel gekopieerd!'); });
+      } else {
+        fallbackCopyCode(url);
+        showToast('Koppelsleutel gekopieerd!');
+      }
+    }
+
+    function parsePairingInput(raw) {
+      var text = String(raw || '').trim();
+      if (!text) return null;
+
+      // 1. #connect=<base64url> (volledige URL, alleen #connect=..., of ruwe base64url)
+      var m = text.match(/connect=([a-zA-Z0-9_-]+)/);
+      var b64Candidate = m ? m[1] : (/^[a-zA-Z0-9_-]{30,}$/.test(text) ? text : '');
+      if (b64Candidate) {
+        try {
+          var obj = JSON.parse(base64UrlDecode(b64Candidate));
+          if (obj && obj.u && obj.t) return { apiUrl: String(obj.u).trim(), token: String(obj.t).trim() };
+        } catch (e) {}
+      }
+
+      // 2. Volledige Apps Script /exec?token=... URL
+      var execM = text.match(/(https:\/\/script\.google\.com\/macros\/s\/[^\s?#]+\/exec)/i);
+      var tokM = text.match(/[?&]token=([a-zA-Z0-9_-]{16,})/i);
+      if (execM && tokM) {
+        return { apiUrl: execM[1].trim(), token: tokM[1].trim() };
+      }
+
+      // 3. JSON { "u": "...", "t": "..." } of { "apiUrl": "...", "token": "..." }
+      if (text.charAt(0) === '{') {
+        try {
+          var j = JSON.parse(text);
+          var ju = j.u || j.apiUrl || j.url;
+          var jt = j.t || j.token;
+          if (ju && jt) return { apiUrl: String(ju).trim(), token: String(jt).trim() };
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function applyPairingCredentials(creds) {
+      if (!creds || !creds.apiUrl || !creds.token) return false;
+      STATE.apiUrl = creds.apiUrl;
+      STATE.token = creds.token;
       try {
-        localStorage.setItem('mail_assistent_api_url', u);
-        localStorage.setItem('mail_assistent_token', t);
+        localStorage.setItem('mail_assistent_api_url', creds.apiUrl);
+        localStorage.setItem('mail_assistent_token', creds.token);
       } catch (e) {}
       document.getElementById('pwa-setup-box').classList.add('hidden');
+      var inp = document.getElementById('setup-magic');
+      if (inp) inp.value = '';
+      showToast('Gekoppeld! Jouw gegevens worden geladen…');
       loadData();
+      return true;
+    }
+
+    function pasteAndPair() {
+      var inp = document.getElementById('setup-magic');
+      var existing = inp ? inp.value.trim() : '';
+      if (existing) {
+        var parsedExisting = parsePairingInput(existing);
+        if (parsedExisting) { applyPairingCredentials(parsedExisting); return; }
+      }
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText()
+          .then(function(txt) {
+            var parsed = parsePairingInput(txt);
+            if (parsed) {
+              applyPairingCredentials(parsed);
+            } else {
+              if (inp && txt) inp.value = txt;
+              showToast('Geen geldige koppelsleutel op klembord — plak hem in het vak');
+            }
+          })
+          .catch(function() {
+            if (inp) inp.focus();
+            showToast('Tik in het invoervak en kies "Plak"');
+          });
+      } else {
+        if (inp) inp.focus();
+        showToast('Tik in het invoervak en kies "Plak"');
+      }
+    }
+
+    function tryAutoPairInput() {
+      var inp = document.getElementById('setup-magic');
+      if (!inp) return;
+      var parsed = parsePairingInput(inp.value);
+      if (parsed) applyPairingCredentials(parsed);
+    }
+
+    function saveManualPairing() {
+      var inp = document.getElementById('setup-magic');
+      var parsed = parsePairingInput(inp ? inp.value : '');
+      if (!parsed) {
+        showToast('Plak eerst je koppelsleutel of volledige /exec?token=… link');
+        if (inp) inp.focus();
+        return;
+      }
+      applyPairingCredentials(parsed);
     }
 
     function resetPairing() {
@@ -1812,21 +1913,24 @@
       var card = document.getElementById('pwa-install-card');
       var txt = document.getElementById('pwa-banner-text');
       var link = document.getElementById('pwa-banner-link');
+      var copyBtn = document.getElementById('pwa-copy-key-btn');
       if (!card) return;
 
       if (STATE.isGasHosted) {
         var connectUrl = getPwaConnectUrl();
         if (connectUrl) {
-          txt.innerHTML = '<b>Zonder Google-balk openen</b>Zet de volwaardige iOS 27.3 app met eigen icoon op je beginscherm.';
+          txt.innerHTML = '<b>Zonder Google-balk openen (iOS 27.3 App)</b>Tik op <b>Kopieer koppelsleutel</b> (voor je nieuwe app-icoon) of open direct in Safari.';
           link.href = connectUrl;
           link.classList.remove('hidden');
+          if (copyBtn) copyBtn.classList.remove('hidden');
           card.classList.remove('hidden');
         } else {
           card.classList.add('hidden');
         }
       } else if (!STATE.isStandalone && STATE.apiUrl && STATE.token) {
-        txt.innerHTML = '<b>Laatste stap voor balkvrij fullscreen</b>Tik onderin Safari op <b>Deel (⬆️)</b> → <b>Zet op beginscherm</b>.';
+        txt.innerHTML = '<b>Zet op je beginscherm (balkvrij!)</b>1. Tik <b>Kopieer koppelsleutel</b> · 2. Safari <b>Deel (⬆️) → Zet op beginscherm</b> · 3. Open nieuwe app &amp; tik <b>Plak &amp; Koppel</b>.';
         link.classList.add('hidden');
+        if (copyBtn) copyBtn.classList.remove('hidden');
         card.classList.remove('hidden');
       } else {
         card.classList.add('hidden');

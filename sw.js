@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mail-assistent-ios27-v9';
+const CACHE_NAME = 'mail-assistent-ios27-v9-2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
