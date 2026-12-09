@@ -199,7 +199,7 @@
       z-index: 1;
       max-width: 520px;
       margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(118px + env(safe-area-inset-bottom, 0px));
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(118px + env(safe-area-inset-bottom, 0px));
     }
     .app-shell.ptr-animating { transition: transform 0.34s var(--spring); }
 
@@ -331,9 +331,10 @@
       background: var(--glass-hero);
       margin-bottom: 14px;
       cursor: pointer;
-      transition: transform 0.25s var(--spring);
+      transition: transform 0.25s var(--spring), opacity 0.22s ease;
     }
     .hero-card:active { transform: scale(0.985); }
+    .hero-card.removing { opacity: 0; transform: translateX(-60%) scale(0.92) !important; }
     .hero-eyebrow {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px;
@@ -352,12 +353,12 @@
 
     /* Search & Filter Chips */
     .search-wrap { position: relative; margin-bottom: 11px; }
-    .search-wrap svg {
+    .search-wrap svg.search-ico {
       position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
       width: 16px; height: 16px; stroke: var(--text-3); fill: none; stroke-width: 2.2; pointer-events: none;
     }
     .search-wrap input {
-      width: 100%; padding: 12px 14px 12px 40px; border-radius: 18px;
+      width: 100%; padding: 12px 38px 12px 40px; border-radius: 18px;
       border: 1px solid var(--glass-border);
       background: var(--input-bg);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
@@ -367,6 +368,15 @@
     }
     .search-wrap input::placeholder { color: var(--text-3); }
     .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .search-clear-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 999px; border: none;
+      background: var(--btn-bg); color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 12px; font-weight: 800; padding: 0;
+      transition: transform 0.16s var(--spring), background 0.16s ease;
+    }
+    .search-clear-btn:active { transform: translateY(-50%) scale(0.86); }
 
     .chips {
       display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
@@ -388,9 +398,27 @@
     }
 
     .section-hdr {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin: 14px 4px 9px; font-size: 12px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2);
+    }
+    .section-hdr-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-bulk-del {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid rgba(255, 69, 58, 0.34);
+      background: var(--red-bg); color: var(--red);
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em; text-transform: none;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 0 0 1px var(--rim-dark), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.18s var(--spring), background 0.18s ease, opacity 0.18s ease;
+    }
+    .btn-bulk-del:hover { background: rgba(255, 69, 58, 0.30); }
+    .btn-bulk-del:active { transform: scale(0.93); }
+    .btn-bulk-del:disabled { opacity: 0.55; cursor: default; }
+    .btn-bulk-del svg {
+      width: 12.5px; height: 12.5px; stroke: currentColor; fill: none;
+      stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
     }
 
     /* Icon Composer 2 Layered Brand Squircle Avatar */
@@ -512,8 +540,27 @@
       filter: brightness(1.06);
     }
     .btn-danger { color: var(--red); background: var(--red-bg); border-color: rgba(255, 69, 58, 0.30); }
+    .btn-danger:hover { background: rgba(255, 69, 58, 0.32); filter: brightness(1.06); }
+    .btn-danger-solid {
+      background: linear-gradient(180deg, #ff5b51 0%, #e02d24 100%);
+      border-color: rgba(255,255,255,0.28); color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 8px 20px rgba(255, 69, 58, 0.34), inset 0 1px 0 rgba(255,255,255,0.42);
+    }
+    .btn-danger-solid:hover {
+      background: linear-gradient(180deg, #ff6c63 0%, #e02d24 100%);
+      filter: brightness(1.06);
+    }
     .btn-success { color: var(--green); background: var(--green-bg); border-color: rgba(48, 209, 88, 0.30); }
     .btn-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(255, 214, 10, 0.32); }
+
+    .confirm-toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 13px; border-radius: 16px;
+      background: var(--btn-bg); border: 1px solid var(--hairline);
+      margin-top: 10px;
+    }
+    .confirm-toggle-text { font-size: 13px; font-weight: 700; color: var(--text-1); line-height: 1.3; }
+    .confirm-toggle-sub { font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
 
     .accent-gold { border-left: 3.5px solid var(--amber); }
     .accent-red { border-left: 3.5px solid var(--red); }
@@ -715,7 +762,7 @@
     /* Toast */
     .toast {
       position: fixed; left: 50%;
-      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      top: calc(env(safe-area-inset-top, 0px) + 18px);
       transform: translateX(-50%) translateY(-100px);
       z-index: 120;
       padding: 10px 18px; border-radius: 999px;
@@ -799,7 +846,7 @@
       <div>
         <div class="status-pill">
           <span class="live-dot" id="hb-dot"></span>
-          <span id="hb-label">iOS 27.3 · Autopilot v9</span>
+          <span id="hb-label">iOS 27.3 · Autopilot v9.3</span>
         </div>
         <h1 class="hero-title" id="greeting">Goedenavond</h1>
       </div>
@@ -865,8 +912,9 @@
       <div id="hero-slot"></div>
 
       <div class="search-wrap">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="deal-search" type="search" placeholder="Zoek winkel, deal, categorie of code…" oninput="renderDeals()" />
+        <button id="deal-search-clear" class="search-clear-btn hidden" type="button" aria-label="Wis zoekterm" onclick="clearSearchInput('deal-search', 'renderDeals')">✕</button>
       </div>
 
       <div class="chips" id="deal-chips">
@@ -886,7 +934,13 @@
 
       <div class="section-hdr">
         <span id="deals-heading">Actuele aanbiedingen</span>
-        <span id="deal-count"></span>
+        <div class="section-hdr-right">
+          <span id="deal-count"></span>
+          <button id="btn-bulk-delete" class="btn-bulk-del hidden" type="button" onclick="confirmBulkDelete()" title="Verwijder alle getoonde aanbiedingen in 1 keer">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span id="btn-bulk-delete-lbl">Wis alles</span>
+          </button>
+        </div>
       </div>
       <div id="deals-list" class="stack">
         <div class="skeleton"></div>
@@ -913,8 +967,9 @@
       </div>
 
       <div class="search-wrap">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="inv-search" type="search" placeholder="Zoek winkel, product, bedrag of jaar…" oninput="renderFacturen()" />
+        <button id="inv-search-clear" class="search-clear-btn hidden" type="button" aria-label="Wis zoekterm" onclick="clearSearchInput('inv-search', 'renderFacturen')">✕</button>
       </div>
 
       <div class="chips" id="inv-chips">
@@ -1089,10 +1144,14 @@
       catFilter: '',
       invFilter: 'all',
       renderedDeals: [],
+      renderedWishlistHits: [],
       renderedFacturen: [],
       heroItem: null,
       activeSheetItem: null,
       activeReaderItem: null,
+      lastSwipeTs: 0,
+      bulkDeleting: false,
+      bulkState: { includeSaved: false, includeWishlist: false },
       apiUrl: '',
       token: '',
       isGasHosted: false,
@@ -1606,18 +1665,47 @@
       togglePinItem(item, btn);
     }
 
+    function saveLocalCache() {
+      if (!STATE.isGasHosted && STATE.data) {
+        try { localStorage.setItem('mail_assistent_cache_v9', JSON.stringify(STATE.data)); } catch (e) {}
+      }
+    }
+
+    function recomputeLocalKpisAndCache() {
+      if (!STATE.data || !STATE.data.kpis) return;
+      var deals = Array.isArray(STATE.data.deals) ? STATE.data.deals : [];
+      var wish = Array.isArray(STATE.data.wishlistMatches) ? STATE.data.wishlistMatches : [];
+      STATE.data.kpis.bewaard = deals.filter(function(x) { return Boolean(x.bewaard); }).length;
+      STATE.data.kpis.topDeals = wish.length + deals.filter(function(x) { return (Number(x.score) || 0) >= 50; }).length;
+      saveLocalCache();
+    }
+
+    function clearSearchInput(inputId, renderFnName) {
+      var el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = '';
+      if (renderFnName === 'renderFacturen') renderFacturen();
+      else renderDeals();
+      el.focus();
+    }
+
     function togglePinItem(item, btn) {
       var nieuw = !item.bewaard;
       item.bewaard = nieuw;
       item.status = nieuw ? 'Bewaard' : 'Interessant';
       if (btn) btn.classList.toggle('saved', nieuw);
       showToast(nieuw ? 'Deal vastgepind bij Bewaard' : 'Pin verwijderd');
+      recomputeLocalKpisAndCache();
       updateSavedChip();
+      updateBulkDeleteButton();
       callApi('apiToggleBewaarDeal', [item.sender, item.subject, nieuw, item.url || ''], function(res) {
         if (nieuw && res && res.verwijderd > 0) showToast('Bewaard in app & opgeruimd uit mailbox!');
       }, function() {
         item.bewaard = !nieuw;
         if (btn) btn.classList.toggle('saved', !nieuw);
+        recomputeLocalKpisAndCache();
+        updateSavedChip();
+        updateBulkDeleteButton();
         showToast('Kon status niet opslaan');
       });
     }
@@ -1641,11 +1729,237 @@
             }
           });
         }
+        recomputeLocalKpisAndCache();
         renderAll();
         showToast(res && res.verwijderd > 0 ? 'Direct uit app & mailbox verwijderd!' : 'Verwijderd uit overzicht!');
       }, function() {
         if (cardEl) cardEl.classList.remove('removing');
         showToast('Verwijderen mislukt');
+      });
+    }
+
+    function isWishlistItem(item) {
+      if (!item) return false;
+      if (/Wishlist/i.test(item.signaal || '')) return true;
+      return Boolean(STATE.data && Array.isArray(STATE.data.wishlistMatches) && STATE.data.wishlistMatches.indexOf(item) !== -1);
+    }
+
+    function collectVisibleBulkTargets() {
+      var regular = [];
+      var saved = [];
+      var wishlist = [];
+      var seen = [];
+
+      function pushUnique(item, bucket) {
+        if (!item || seen.indexOf(item) !== -1) return;
+        seen.push(item);
+        bucket.push(item);
+      }
+
+      if (STATE.heroItem) {
+        if (isWishlistItem(STATE.heroItem)) {
+          pushUnique(STATE.heroItem, wishlist);
+        } else if (STATE.heroItem.bewaard && STATE.dealFilter !== 'saved') {
+          pushUnique(STATE.heroItem, saved);
+        } else {
+          pushUnique(STATE.heroItem, regular);
+        }
+      }
+
+      (STATE.renderedWishlistHits || []).forEach(function(item) {
+        pushUnique(item, wishlist);
+      });
+
+      (STATE.renderedDeals || []).forEach(function(item) {
+        if (item.bewaard && STATE.dealFilter !== 'saved') {
+          pushUnique(item, saved);
+        } else {
+          pushUnique(item, regular);
+        }
+      });
+
+      var defaultItems = regular.length > 0
+        ? regular.slice()
+        : (wishlist.length > 0 ? wishlist.slice() : saved.slice());
+
+      return {
+        regular: regular,
+        saved: saved,
+        wishlist: wishlist,
+        defaultItems: defaultItems,
+        totalVisible: seen.length
+      };
+    }
+
+    function getSelectedBulkItems() {
+      var info = collectVisibleBulkTargets();
+      var chosen = info.regular.slice();
+      if (STATE.bulkState.includeSaved) chosen = chosen.concat(info.saved);
+      if (STATE.bulkState.includeWishlist) chosen = chosen.concat(info.wishlist);
+      return chosen;
+    }
+
+    function updateBulkDeleteButton() {
+      var btn = document.getElementById('btn-bulk-delete');
+      var lbl = document.getElementById('btn-bulk-delete-lbl');
+      if (!btn || !lbl) return;
+      var info = collectVisibleBulkTargets();
+      if (info.totalVisible === 0) {
+        btn.classList.add('hidden');
+        btn.disabled = false;
+        return;
+      }
+      btn.classList.remove('hidden');
+      if (STATE.bulkDeleting) {
+        btn.disabled = true;
+        lbl.textContent = 'Wissen…';
+      } else {
+        btn.disabled = false;
+        lbl.textContent = 'Wis alles (' + info.defaultItems.length + ')';
+      }
+    }
+
+    function getActiveFilterContextLabel() {
+      var q = (document.getElementById('deal-search').value || '').trim();
+      var parts = [];
+      if (q) parts.push('Zoekterm: "' + q + '"');
+      if (STATE.catFilter) parts.push('Categorie: ' + STATE.catFilter);
+      var fMap = { saved: 'Bewaarde deals', top: 'Topdeals (≥50)', codes: 'Met kortingscode', rare: 'Zeldzame deals' };
+      if (STATE.dealFilter && STATE.dealFilter !== 'all' && fMap[STATE.dealFilter]) {
+        parts.push(fMap[STATE.dealFilter]);
+      }
+      return parts.length > 0 ? parts.join(' · ') : 'Alle getoonde aanbiedingen';
+    }
+
+    function confirmBulkDelete() {
+      if (STATE.bulkDeleting) return;
+      var info = collectVisibleBulkTargets();
+      if (info.totalVisible === 0) return;
+
+      closeAppearanceSheet();
+      STATE.activeSheetItem = null;
+      STATE.bulkState = {
+        includeSaved: (info.regular.length === 0 && info.wishlist.length === 0 && info.saved.length > 0),
+        includeWishlist: (info.regular.length === 0 && info.wishlist.length > 0)
+      };
+
+      var scopeLbl = getActiveFilterContextLabel();
+      var togglesHtml = '';
+
+      if (info.saved.length > 0) {
+        togglesHtml += '<div class="confirm-toggle-row">' +
+          '<div><div class="confirm-toggle-text">Ook ' + info.saved.length + ' bewaarde ' + (info.saved.length === 1 ? 'deal' : 'deals') + ' wissen</div>' +
+          '<div class="confirm-toggle-sub">Standaard blijven vastgepinde deals veilig bewaard.</div></div>' +
+          '<label class="switch"><input type="checkbox" id="bulk-inc-saved" ' + (STATE.bulkState.includeSaved ? 'checked' : '') + ' onchange="toggleBulkOption(\'includeSaved\', this.checked)" /><span class="slider"></span></label>' +
+          '</div>';
+      }
+
+      if (info.wishlist.length > 0) {
+        togglesHtml += '<div class="confirm-toggle-row">' +
+          '<div><div class="confirm-toggle-text">Ook ' + info.wishlist.length + ' wishlist-' + (info.wishlist.length === 1 ? 'treffer' : 'treffers') + ' wissen</div>' +
+          '<div class="confirm-toggle-sub">Jouw getoonde Wishlist-alerts op dit scherm.</div></div>' +
+          '<label class="switch"><input type="checkbox" id="bulk-inc-wish" ' + (STATE.bulkState.includeWishlist ? 'checked' : '') + ' onchange="toggleBulkOption(\'includeWishlist\', this.checked)" /><span class="slider"></span></label>' +
+          '</div>';
+      }
+
+      var html = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+        '<div id="bulk-confirm-title" style="font-size:19px;font-weight:800;letter-spacing:-0.02em;">Alle getoonde deals wissen?</div>' +
+        '<span class="pill pill-red">1-tik opruimen</span>' +
+        '</div>' +
+        '<div style="margin-bottom:10px;"><span class="pill pill-muted">' + esc(scopeLbl) + '</span></div>' +
+        '<div style="font-size:13.5px;color:var(--text-2);line-height:1.45;">' +
+        'De geselecteerde reclame- en aanbiedingsmails verdwijnen direct uit dit overzicht én worden in Gmail naar de <b>Prullenbak</b> verplaatst. Gesterde mails blijven altijd veilig.' +
+        '</div>' +
+        togglesHtml +
+        '<div class="actions" style="border-top:none;margin-top:16px;padding-top:0;">' +
+        '<button class="btn" style="flex:1;" onclick="closeDetailSheet()">Annuleer</button>' +
+        '<button id="btn-bulk-confirm-go" class="btn btn-danger-solid" style="flex:1.4;" onclick="executeBulkDelete()">Ja, wis deals</button>' +
+        '</div>';
+
+      document.getElementById('sheet-content').innerHTML = html;
+      updateBulkConfirmUi();
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('sheet-panel').classList.add('open');
+    }
+
+    function toggleBulkOption(key, val) {
+      STATE.bulkState[key] = Boolean(val);
+      updateBulkConfirmUi();
+    }
+
+    function updateBulkConfirmUi() {
+      var chosen = getSelectedBulkItems();
+      var n = chosen.length;
+      var titleEl = document.getElementById('bulk-confirm-title');
+      var goBtn = document.getElementById('btn-bulk-confirm-go');
+      if (titleEl) {
+        titleEl.textContent = n === 1 ? '1 aanbieding wissen?' : (n + ' aanbiedingen wissen?');
+      }
+      if (goBtn) {
+        goBtn.disabled = n === 0;
+        goBtn.textContent = n === 0 ? 'Niets geselecteerd' : (n === 1 ? 'Ja, wis 1 deal' : ('Ja, wis ' + n + ' deals'));
+      }
+    }
+
+    function executeBulkDelete() {
+      if (STATE.bulkDeleting) return;
+      var targets = getSelectedBulkItems();
+      if (targets.length === 0) {
+        closeDetailSheet();
+        return;
+      }
+
+      STATE.bulkDeleting = true;
+      closeDetailSheet();
+      updateBulkDeleteButton();
+
+      // Animeer alle geselecteerde kaarten direct vloeiend weg
+      if (STATE.heroItem && targets.indexOf(STATE.heroItem) !== -1) {
+        var heroEl = document.querySelector('#hero-slot .hero-card');
+        if (heroEl) heroEl.classList.add('removing');
+      }
+      document.querySelectorAll('#tab-deals .swipe-wrap').forEach(function(wrap) {
+        var item = resolveItemByRef(wrap.dataset.kind || 'deal', wrap.dataset.idx);
+        if (item && targets.indexOf(item) !== -1) {
+          var card = wrap.querySelector('.card');
+          if (card) card.classList.add('removing');
+        }
+      });
+
+      var count = targets.length;
+      showToast('Bezig met ' + count + (count === 1 ? ' deal' : ' deals') + ' wissen uit app & mailbox…');
+
+      var payload = targets.map(function(it) {
+        return {
+          sender: it.sender || '',
+          subject: it.subject || '',
+          url: it.url || ''
+        };
+      });
+
+      callApi('apiVerwijderMeerdereDeals', [payload], function(res) {
+        STATE.bulkDeleting = false;
+        if (res && res.data) {
+          STATE.data = res.data;
+          saveLocalCache();
+        } else if (STATE.data) {
+          ['deals', 'wishlistMatches'].forEach(function(key) {
+            if (Array.isArray(STATE.data[key])) {
+              STATE.data[key] = STATE.data[key].filter(function(x) { return targets.indexOf(x) === -1; });
+            }
+          });
+          recomputeLocalKpisAndCache();
+        }
+        renderAll();
+        var inOv = (res && typeof res.inOverzicht === 'number' && res.inOverzicht > 0) ? res.inOverzicht : count;
+        var inMail = (res && res.verwijderdUitMailbox) ? res.verwijderdUitMailbox : 0;
+        showToast(inMail > 0
+          ? (inOv + ' deals gewist (' + inMail + ' uit mailbox opgeruimd)!')
+          : (inOv + ' deals uit je overzicht gewist!'));
+      }, function(err) {
+        STATE.bulkDeleting = false;
+        renderDeals();
+        showToast('Alles wissen mislukt: ' + (err && err.message ? err.message : err));
       });
     }
 
@@ -1757,11 +2071,13 @@
     }
 
     function openDealByIndex(idx) {
+      if (Date.now() - (STATE.lastSwipeTs || 0) < 380) return;
       var item = idx === -1 ? STATE.heroItem : STATE.renderedDeals[idx];
       if (item) openDetailSheet(item);
     }
 
     function openWishlistHit(idx) {
+      if (Date.now() - (STATE.lastSwipeTs || 0) < 380) return;
       var d = STATE.data;
       if (d && d.wishlistMatches && d.wishlistMatches[idx]) openDetailSheet(d.wishlistMatches[idx]);
     }
@@ -1945,9 +2261,7 @@
       document.getElementById('pwa-setup-box').classList.add('hidden');
       callApi('apiHaalAppData', [], function(data) {
         STATE.data = data;
-        if (!STATE.isGasHosted) {
-          try { localStorage.setItem('mail_assistent_cache_v9', JSON.stringify(data)); } catch (e) {}
-        }
+        saveLocalCache();
         renderAll();
       }, function(err) {
         showToast('Kon data niet laden: ' + (err && err.message ? err.message : err));
@@ -1962,7 +2276,7 @@
       document.getElementById('kpi-total').textContent = d.kpis.totaal;
       document.getElementById('kpi-top').textContent = d.kpis.topDeals;
       document.getElementById('kpi-facturen').textContent = d.kpis.facturen;
-      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v9' : 'Check triggers';
+      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v9.3' : 'Check triggers';
       document.getElementById('hb-dot').style.background = d.heartbeat.gezond ? 'var(--green)' : 'var(--amber)';
       document.getElementById('hb-detail').textContent = d.heartbeat.statusTekst;
       if (d.sheetUrl) document.getElementById('sheet-link').href = d.sheetUrl;
@@ -1988,6 +2302,9 @@
 
       var catEl = document.getElementById('cat-chips');
       var cats = (ws.categorieen || []).filter(function(c) { return c.naam && c.naam !== 'Overig'; });
+      if (STATE.catFilter && !cats.some(function(c) { return c.naam === STATE.catFilter; })) {
+        STATE.catFilter = '';
+      }
       if (cats.length > 0) {
         catEl.classList.remove('hidden');
         catEl.innerHTML = cats.map(function(c) {
@@ -2053,7 +2370,10 @@
     function renderDeals() {
       var d = STATE.data;
       if (!d) return;
-      var q = (document.getElementById('deal-search').value || '').toLowerCase().trim();
+      var qRaw = document.getElementById('deal-search').value || '';
+      var q = qRaw.toLowerCase().trim();
+      var clearBtn = document.getElementById('deal-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', qRaw.length === 0);
 
       renderHeroSpotlight(d, q);
 
@@ -2063,6 +2383,7 @@
         if (STATE.heroItem && item === STATE.heroItem) return false;
         return !q || (item.sender + ' ' + item.subject + ' ' + (item.code || '')).toLowerCase().indexOf(q) !== -1;
       });
+      STATE.renderedWishlistHits = hits;
       whWrap.classList.toggle('hidden', hits.length === 0);
       whList.innerHTML = hits.map(function(item) {
         var origIdx = (d.wishlistMatches || []).indexOf(item);
@@ -2097,14 +2418,20 @@
       });
 
       STATE.renderedDeals = filtered.slice(0, 50);
-      document.getElementById('deal-count').textContent = filtered.length + ' items';
+      var heroIsRegularDeal = Boolean(STATE.heroItem && !isWishlistItem(STATE.heroItem));
+      var visibleDealsTotal = filtered.length + (heroIsRegularDeal ? 1 : 0);
+      document.getElementById('deal-count').textContent = visibleDealsTotal + (visibleDealsTotal === 1 ? ' item' : ' items');
       document.getElementById('deals-heading').textContent = STATE.catFilter
         ? STATE.catFilter
         : (STATE.dealFilter === 'saved' ? 'Bewaarde deals' : 'Actuele aanbiedingen');
 
+      updateBulkDeleteButton();
+
       var listEl = document.getElementById('deals-list');
       if (STATE.renderedDeals.length === 0) {
-        listEl.innerHTML = '<div class="glass empty">Geen deals gevonden voor dit filter.</div>';
+        listEl.innerHTML = (STATE.heroItem || hits.length > 0)
+          ? '<div class="glass empty" style="padding:18px 16px;">Alleen je uitgelichte deal(s) hierboven staan nog open.</div>'
+          : '<div class="glass empty">Geen deals gevonden voor dit filter.</div>';
         return;
       }
 
@@ -2169,7 +2496,10 @@
         bfBox.classList.add('hidden');
       }
 
-      var q = (document.getElementById('inv-search').value || '').toLowerCase().trim();
+      var invQRaw = document.getElementById('inv-search').value || '';
+      var q = invQRaw.toLowerCase().trim();
+      var invClearBtn = document.getElementById('inv-search-clear');
+      if (invClearBtn) invClearBtn.classList.toggle('hidden', invQRaw.length === 0);
       var list = (d.facturen || []).filter(function(f) {
         if (STATE.invFilter !== 'all' && f.type !== STATE.invFilter) return false;
         if (q && (f.sender + ' ' + f.subject + ' ' + f.bestandsnaam + ' ' + f.datum + ' ' + (f.bedrag || '')).toLowerCase().indexOf(q) === -1) return false;
@@ -2460,6 +2790,7 @@
         card.classList.remove('swiping');
         if (!swiping) return;
         swiping = false;
+        STATE.lastSwipeTs = Date.now();
 
         var item = resolveItemByRef(wrap.dataset.kind || 'deal', wrap.dataset.idx);
         if (finalDx <= -SWIPE_TRIGGER && item) {
@@ -2474,6 +2805,14 @@
         }
         card.style.transform = '';
         if (bg) { bg.classList.remove('show-left', 'show-right'); bg.textContent = ''; }
+      }, { passive: true });
+
+      document.addEventListener('touchcancel', function() {
+        if (!activeCard) return;
+        activeCard.classList.remove('swiping');
+        activeCard.style.transform = '';
+        if (activeBg) { activeBg.classList.remove('show-left', 'show-right'); activeBg.textContent = ''; }
+        activeWrap = null; activeCard = null; activeBg = null; swiping = false;
       }, { passive: true });
     }
 
