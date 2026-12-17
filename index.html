@@ -923,7 +923,7 @@
       <div>
         <div class="status-pill">
           <span class="live-dot" id="hb-dot"></span>
-          <span id="hb-label">iOS 27.3 · Autopilot v10</span>
+          <span id="hb-label">iOS 27.3 · Autopilot v10.1</span>
         </div>
         <h1 class="hero-title" id="greeting">Goedenavond</h1>
       </div>
@@ -1038,9 +1038,12 @@
         <div class="card-row" style="align-items:center;">
           <div class="card-body">
             <div class="sender" style="font-size:16px;">Pakketjes- &amp; Track &amp; Trace Radar</div>
-            <div class="subject" id="pkg-summary">Scant automatisch PostNL, DHL, DPD, Lidl, Bol, Coolblue &amp; AliExpress verzendmails.</div>
+            <div class="subject" id="pkg-summary">Checkt automatisch bezorgmails in Gmail en ruimt oudere geleverde pakketten zelf op.</div>
           </div>
           <button class="btn btn-primary" id="btn-scan-pkg" style="flex-shrink:0;" onclick="scanPakkettenNow()">Scan nu</button>
+        </div>
+        <div id="pkg-bulk-actions" class="actions hidden" style="margin-top:10px;">
+          <button class="btn btn-success" id="btn-confirm-delivered" onclick="confirmAllDeliveredPackages()">✓ Bevestig alle geleverde</button>
         </div>
       </div>
 
@@ -1055,6 +1058,7 @@
         <button class="chip" onclick="setPkgFilter('active', this)">Onderweg</button>
         <button class="chip" onclick="setPkgFilter('today', this)">Vandaag / Punt</button>
         <button class="chip" onclick="setPkgFilter('delivered', this)">Afgeleverd</button>
+        <button class="chip" id="chip-pkg-auto" onclick="setPkgFilter('auto', this)">Auto-bevestigd</button>
       </div>
       <div id="pakketten-list" class="stack"></div>
     </section>
@@ -2557,7 +2561,7 @@
       document.getElementById('kpi-total').textContent = d.kpis.totaal;
       document.getElementById('kpi-top').textContent = d.kpis.topDeals;
       document.getElementById('kpi-facturen').textContent = d.kpis.facturen;
-      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v10' : 'Check triggers';
+      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v10.1' : 'Check triggers';
       document.getElementById('hb-dot').style.background = d.heartbeat.gezond ? 'var(--green)' : 'var(--amber)';
       document.getElementById('hb-detail').textContent = d.heartbeat.statusTekst;
       if (d.sheetUrl) document.getElementById('sheet-link').href = d.sheetUrl;
@@ -2780,12 +2784,67 @@
       if (clearBtn) clearBtn.classList.toggle('hidden', qRaw.length === 0);
 
       var allPkgs = d.pakketten || [];
+      var autoList = d.autoBevestigdePakketten || [];
+      var geleverdCount = allPkgs.filter(function(p) { return p.status === 'Afgeleverd'; }).length;
+      var actiefCount = allPkgs.length - geleverdCount;
+
+      var chipAuto = document.getElementById('chip-pkg-auto');
+      if (chipAuto) {
+        chipAuto.textContent = autoList.length > 0 ? ('Auto-bevestigd (' + autoList.length + ')') : 'Auto-bevestigd';
+      }
+
+      var bulkWrap = document.getElementById('pkg-bulk-actions');
+      var bulkBtn = document.getElementById('btn-confirm-delivered');
+      if (bulkWrap && bulkBtn) {
+        if (geleverdCount > 0) {
+          bulkWrap.classList.remove('hidden');
+          bulkBtn.textContent = '✓ Bevestig ' + geleverdCount + (geleverdCount === 1 ? ' geleverde' : ' geleverde') + ' & ruim op';
+        } else {
+          bulkWrap.classList.add('hidden');
+        }
+      }
+
       var sumEl = document.getElementById('pkg-summary');
       if (sumEl) {
-        var actief = allPkgs.filter(function(p) { return p.status !== 'Afgeleverd'; }).length;
-        sumEl.textContent = allPkgs.length === 0
-          ? 'Geen openstaande pakketmails gevonden in de afgelopen 21 dagen.'
-          : (actief + ' onderweg/actief · ' + allPkgs.length + ' recente verzendmails gevonden.');
+        var delen = [];
+        if (actiefCount > 0) delen.push(actiefCount + ' onderweg');
+        if (geleverdCount > 0) delen.push(geleverdCount + ' recent afgeleverd');
+        if (autoList.length > 0) delen.push('✓ ' + autoList.length + ' automatisch bevestigd via bezorgmail');
+        sumEl.textContent = delen.length > 0
+          ? delen.join(' · ')
+          : 'Alles is opgeruimd — geen openstaande pakketten in je Inbox.';
+      }
+
+      var el = document.getElementById('pakketten-list');
+      if (!el) return;
+
+      if (STATE.pkgFilter === 'auto') {
+        var filteredAuto = autoList.filter(function(a) {
+          if (!q) return true;
+          return (String(a.sender || '') + ' ' + String(a.vervoerder || '') + ' ' + String(a.subject || '') + ' ' + String(a.reden || '')).toLowerCase().indexOf(q) !== -1;
+        });
+        STATE.renderedPakketten = [];
+        if (filteredAuto.length === 0) {
+          el.innerHTML = '<div class="glass empty">Nog geen automatisch bevestigde pakketten.<br>Zodra een bezorgmail ouder is dan 24 uur, bevestigt en ruimt je assistent deze vanzelf op.</div>';
+          return;
+        }
+        el.innerHTML = filteredAuto.map(function(a) {
+          return '<article class="glass card">' +
+            '<div class="card-row">' +
+            brandAvatarHtml(a.vervoerder || a.sender, false) +
+            '<div class="card-body">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+            '<div class="sender">' + esc(a.sender || 'Pakket') + '</div>' +
+            '<span class="pill pill-green" style="flex-shrink:0;">✓ Auto-bevestigd</span>' +
+            '</div>' +
+            '<div class="subject">' + esc(a.subject || '') + '</div>' +
+            '<div class="badge-row">' +
+            (a.reden ? '<span class="pill pill-green">' + esc(a.reden) + '</span>' : '') +
+            (a.geleverdDatum ? '<span class="pill pill-muted">Bezorgd: ' + esc(a.geleverdDatum) + '</span>' : '') +
+            (a.opgeruimdMails > 0 ? '<span class="pill pill-muted">🗑️ ' + a.opgeruimdMails + ' mail(s) opgeruimd</span>' : '') +
+            '</div></div></div></article>';
+        }).join('');
+        return;
       }
 
       var list = allPkgs.filter(function(p) {
@@ -2797,10 +2856,10 @@
       });
       STATE.renderedPakketten = list;
 
-      var el = document.getElementById('pakketten-list');
-      if (!el) return;
       if (list.length === 0) {
-        el.innerHTML = '<div class="glass empty">Geen pakketten in dit filter.<br>Tik op <b>Scan nu</b> om Gmail vers te controleren op nieuwe verzendmails.</div>';
+        el.innerHTML = '<div class="glass empty">Geen openstaande pakketten in dit filter.<br>' +
+          (autoList.length > 0 ? ('<b>' + autoList.length + '</b> oudere pakket(ten) zijn al automatisch bevestigd (zie chip <b>Auto-bevestigd</b>).') : 'Tik op <b>Scan nu</b> om Gmail vers te controleren op nieuwe verzend- &amp; bezorgmails.') +
+          '</div>';
         return;
       }
 
@@ -2811,6 +2870,7 @@
         var seg1 = 'done';
         var seg2 = stap >= 3 ? 'done' : (stap === 2 ? 'now' : '');
         var seg3 = stap >= 3 ? 'done' : '';
+        var mailsAantal = (Array.isArray(p.relatedThreadIds) && p.relatedThreadIds.length > 1) ? p.relatedThreadIds.length : 0;
         return '<article class="glass card">' +
           '<div class="card-row">' +
           brandAvatarHtml(p.vervoerder || p.sender, false) +
@@ -2823,6 +2883,9 @@
           '<div class="badge-row">' +
           (p.vervoerder && p.vervoerder !== p.sender ? '<span class="pill pill-muted">' + esc(p.vervoerder) + '</span>' : '') +
           (p.datum ? '<span class="pill pill-muted">' + esc(p.datum) + '</span>' : '') +
+          (mailsAantal ? '<span class="pill pill-blue">' + mailsAantal + ' mails gebundeld</span>' : '') +
+          (p.status === 'Afgeleverd' && p.bevestigdDoor ? '<span class="pill pill-green">✓ ' + esc(p.bevestigdDoor) + '</span>' : '') +
+          (p.status === 'Afgeleverd' && p.autoBevestigtOverUur > 0 ? '<span class="pill pill-muted">Auto-opruimen over ~' + p.autoBevestigtOverUur + 'u</span>' : '') +
           '</div>' +
           '<div class="pkg-progress">' +
           '<div class="pkg-seg ' + seg1 + '"></div>' +
@@ -2834,19 +2897,25 @@
           '<div class="actions">' +
           (p.trackUrl ? '<a class="btn btn-primary" href="' + esc(p.trackUrl) + '" target="_blank" rel="noopener">Volg pakket ↗</a>' : '') +
           '<button class="btn" data-kind="pkg" data-idx="' + pIdx + '" onclick="handleOpenMailReader(this, event)">Lees mail</button>' +
-          '<button class="btn btn-success" onclick="completePackage(' + pIdx + ', this)">✓ Ontvangen</button>' +
+          '<button class="btn btn-success" onclick="completePackage(' + pIdx + ', this)">' + (p.status === 'Afgeleverd' ? '✓ Nu opruimen' : '✓ Ontvangen') + '</button>' +
           '</div></article>';
       }).join('');
     }
 
     function scanPakkettenNow() {
       var btn = document.getElementById('btn-scan-pkg');
-      if (btn) { btn.disabled = true; btn.textContent = 'Scannen…'; }
-      showToast('Gmail scannen op pakketjes & Track & Trace…');
+      if (btn) { btn.disabled = true; btn.textContent = 'Checken…'; }
+      showToast('Gmail checken op verzend- & bezorgmails…');
       callApi('apiScanPakketten', [], function(res) {
         if (btn) { btn.disabled = false; btn.textContent = 'Scan nu'; }
         if (res && res.data) { STATE.data = res.data; saveLocalCache(); renderAll(); }
-        showToast((res && res.count ? res.count : 0) + ' pakketmail(s) gevonden!');
+        var cnt = (res && res.count) ? res.count : 0;
+        var autoCnt = (res && res.autoBevestigd) ? res.autoBevestigd : 0;
+        if (autoCnt > 0) {
+          showToast(cnt + ' actief · ✓ ' + autoCnt + ' ouder(e) pakket(ten) automatisch bevestigd!');
+        } else {
+          showToast(cnt + ' openstaande pakket(ten) gevonden');
+        }
       }, function(err) {
         if (btn) { btn.disabled = false; btn.textContent = 'Scan nu'; }
         showToast('Pakketscan mislukt: ' + (err && err.message ? err.message : err));
@@ -2858,14 +2927,31 @@
       if (!p) return;
       var card = btn && btn.closest ? btn.closest('.card') : null;
       if (card) card.classList.add('removing');
-      showToast('Pakket afronden & verzendmail opruimen…');
-      callApi('apiRondPakketAf', [p.threadId || '', p.sender || '', p.subject || '', p.mailUrl || ''], function(res) {
+      showToast('Pakket afronden & verzendmail(s) opruimen…');
+      callApi('apiRondPakketAf', [p.threadId || '', p.sender || '', p.subject || '', p.mailUrl || '', p.relatedThreadIds || []], function(res) {
         if (res && res.data) { STATE.data = res.data; saveLocalCache(); renderAll(); }
         else loadData();
-        showToast(res && res.verwijderd > 0 ? 'Pakket afgerond & mail uit Inbox gewist!' : 'Pakket als ontvangen gemarkeerd!');
+        showToast(res && res.verwijderd > 0 ? ('Pakket afgerond & ' + res.verwijderd + ' mail(s) uit Inbox gewist!') : 'Pakket als ontvangen gemarkeerd!');
       }, function() {
         if (card) card.classList.remove('removing');
         showToast('Afronden mislukt');
+      });
+    }
+
+    function confirmAllDeliveredPackages() {
+      var btn = document.getElementById('btn-confirm-delivered');
+      if (btn) { btn.disabled = true; btn.textContent = 'Bevestigen…'; }
+      showToast('Alle geleverde pakketten bevestigen & opruimen…');
+      callApi('apiBevestigAlleGeleverdePakketten', [], function(res) {
+        if (btn) btn.disabled = false;
+        if (res && res.data) { STATE.data = res.data; saveLocalCache(); renderAll(); }
+        else loadData();
+        var bev = (res && res.bevestigd) ? res.bevestigd : 0;
+        var verw = (res && res.verwijderd) ? res.verwijderd : 0;
+        showToast('✓ ' + bev + ' geleverde pakket(ten) bevestigd · ' + verw + ' mail(s) opgeruimd!');
+      }, function(err) {
+        if (btn) btn.disabled = false;
+        showToast('Bevestigen mislukt: ' + (err && err.message ? err.message : err));
       });
     }
 
@@ -3188,6 +3274,7 @@
           { key: 'invoiceVaultEnabled', title: 'Facturen-kluis naar Drive', sub: 'Archiveert nieuwe PDF-facturen automatisch', val: cfg.invoiceVaultEnabled !== false },
           { key: 'autoUnsubscribeEnabled', title: 'Auto-afmelden (RFC 8058)', sub: 'Meldt direct af zodra je een afzender blokkeert', val: cfg.autoUnsubscribeEnabled !== false },
           { key: 'calendarRemindersEnabled', title: 'Agenda-herinnering Wishlist', sub: 'Zet aflopende Wishlist-deals in Google Agenda', val: cfg.calendarRemindersEnabled !== false },
+          { key: 'autoConfirmDeliveredPackages', title: 'Pakketten auto-bevestigen (>24u)', sub: 'Checkt bezorgmails in Gmail & ruimt oudere geleverde pakketten zelf op', val: cfg.autoConfirmDeliveredPackages !== false },
           { key: 'autoCleanOldOtp', title: 'Verlopen 2FA-codes opruimen (>24u)', sub: 'Wist oude 6-cijferige inlogcodes automatisch na 1 dag', val: Boolean(cfg.autoCleanOldOtp) },
           { key: 'autoCleanOldDigests', title: 'Oude briefings archiveren (>3d)', sub: 'Verplaatst eigen briefings na 3 dagen uit Primair', val: Boolean(cfg.autoCleanOldDigests) },
           { key: '_localAutoRefresh', title: 'Auto-verversen bij openen app', sub: 'Ververst stil zodra je na 10+ min terugkeert', val: STATE.autoRefreshOnOpen }
