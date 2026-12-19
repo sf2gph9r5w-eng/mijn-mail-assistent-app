@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -880,8 +880,32 @@
     }
     .rule-pill button {
       border: none; background: var(--red-bg); color: var(--red);
-      width: 20px; height: 20px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      width: 22px; height: 22px; border-radius: 999px; font-size: 11px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+
+    /* v11 Helium Hardening & Accessibility */
+    body.modal-open { overflow: hidden; overscroll-behavior: none; }
+    .sheet-panel, .reader-plain { overscroll-behavior: contain; }
+    .swipe-wrap { touch-action: pan-y; }
+    .glass-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    @media (max-width: 640px) {
+      .glass-input, .search-wrap input { font-size: 16px; }
+    }
+    body.light .pill-blue { background: rgba(0, 122, 255, 0.14); color: #0055cc; }
+    body.light .ios-range { background: rgba(15, 23, 42, 0.16); }
+    .toast {
+      top: auto !important;
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+      transform: translate(-50%, 14px) scale(0.96) !important;
+    }
+    .toast.show { transform: translate(-50%, 0) scale(1) !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -915,7 +939,7 @@
     <span id="ptr-text">Trek om te vernieuwen</span>
   </div>
 
-  <div id="toast" class="toast"><span id="toast-msg" class="toast-msg">Gereed</span><button id="toast-action" class="toast-undo-btn hidden" type="button"></button></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"><span id="toast-msg" class="toast-msg">Gereed</span><button id="toast-action" class="toast-undo-btn hidden" type="button"></button></div>
 
   <main class="app-shell" id="app-shell">
     <!-- Header -->
@@ -923,15 +947,15 @@
       <div>
         <div class="status-pill">
           <span class="live-dot" id="hb-dot"></span>
-          <span id="hb-label">iOS 27.3 · Autopilot v10.1</span>
+          <span id="hb-label">iOS 27.3 · Autopilot v11</span>
         </div>
         <h1 class="hero-title" id="greeting">Goedenavond</h1>
       </div>
       <div class="icon-group">
-        <button class="glass-icon-btn" id="btn-appearance" title="Liquid Glass 2.0 instellingen" onclick="openAppearanceSheet()">
+        <button class="glass-icon-btn" id="btn-appearance" title="Liquid Glass 2.0 instellingen" aria-label="Liquid Glass 2.0 instellingen" onclick="openAppearanceSheet()">
           <span class="palette-dot"></span>
         </button>
-        <button class="glass-icon-btn" id="btn-sync" title="Nu opruimen & vernieuwen" onclick="syncNow()">
+        <button class="glass-icon-btn" id="btn-sync" title="Nu opruimen & vernieuwen" aria-label="Nu opruimen en vernieuwen" onclick="syncNow()">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
       </div>
@@ -995,7 +1019,7 @@
 
       <div class="search-wrap">
         <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="deal-search" type="search" placeholder="Zoek winkel, deal, categorie of code…" oninput="renderDeals()" />
+        <input id="deal-search" type="search" placeholder="Zoek winkel, deal, categorie of code…" oninput="debouncedRender('deals')" />
         <button id="deal-search-clear" class="search-clear-btn hidden" type="button" aria-label="Wis zoekterm" onclick="clearSearchInput('deal-search', 'renderDeals')">✕</button>
       </div>
 
@@ -1049,7 +1073,7 @@
 
       <div class="search-wrap">
         <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="pkg-search" type="search" placeholder="Zoek vervoerder, winkel of pakket…" oninput="renderPakketten()" />
+        <input id="pkg-search" type="search" placeholder="Zoek vervoerder, winkel of pakket…" oninput="debouncedRender('pakketten')" />
         <button id="pkg-search-clear" class="search-clear-btn hidden" type="button" aria-label="Wis zoekterm" onclick="clearSearchInput('pkg-search', 'renderPakketten')">✕</button>
       </div>
 
@@ -1099,7 +1123,7 @@
 
       <div class="search-wrap">
         <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="inv-search" type="search" placeholder="Zoek winkel, product, bedrag of jaar…" oninput="renderFacturen()" />
+        <input id="inv-search" type="search" placeholder="Zoek winkel, product, bedrag of jaar…" oninput="debouncedRender('facturen')" />
         <button id="inv-search-clear" class="search-clear-btn hidden" type="button" aria-label="Wis zoekterm" onclick="clearSearchInput('inv-search', 'renderFacturen')">✕</button>
       </div>
 
@@ -1205,13 +1229,13 @@
 
   <!-- Detail Bottom Sheet -->
   <div id="sheet-backdrop" class="sheet-backdrop" onclick="closeAllSheets()"></div>
-  <aside id="sheet-panel" class="sheet-panel" aria-hidden="true">
+  <aside id="sheet-panel" class="sheet-panel" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="sheet-grab" onclick="closeDetailSheet()"></div>
     <div id="sheet-content"></div>
   </aside>
 
   <!-- iOS 27 Liquid Glass 2.0 Appearance Sheet -->
-  <aside id="appearance-panel" class="sheet-panel" aria-hidden="true">
+  <aside id="appearance-panel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="Liquid Glass 2.0 instellingen" aria-hidden="true">
     <div class="sheet-grab" onclick="closeAppearanceSheet()"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
       <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">Liquid Glass 2.0</div>
@@ -1243,16 +1267,16 @@
   </aside>
 
   <!-- Built-in iOS 27.3 Full-Height Mail Reader -->
-  <section id="reader-sheet" class="reader-sheet" aria-hidden="true">
+  <section id="reader-sheet" class="reader-sheet" role="dialog" aria-modal="true" aria-label="E-mail lezer" aria-hidden="true">
     <div class="reader-header">
-      <button class="glass-icon-btn" style="width:36px;height:36px;" onclick="closeMailReader()" title="Sluiten">
+      <button class="glass-icon-btn" style="width:36px;height:36px;" onclick="closeMailReader()" title="Sluiten" aria-label="Sluit e-mail lezer">
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div class="reader-title-wrap">
         <div class="reader-sender" id="reader-sender">Laden…</div>
         <div class="reader-meta" id="reader-meta">E-mail ophalen uit Gmail</div>
       </div>
-      <button class="glass-icon-btn" id="reader-del-btn" style="width:36px;height:36px;color:var(--red);" onclick="deleteActiveReaderMail()" title="Verwijder uit mailbox">
+      <button class="glass-icon-btn" id="reader-del-btn" style="width:36px;height:36px;color:var(--red);" onclick="deleteActiveReaderMail()" title="Verwijder uit mailbox" aria-label="Verwijder e-mail uit mailbox">
         <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
       </button>
     </div>
@@ -1269,35 +1293,35 @@
 
   <!-- iOS 27.3 Floating Liquid Glass Dock (5 tabs) + Detached Search Orb -->
   <nav class="dock-wrap" aria-label="Hoofdnavigatie">
-    <div class="dock">
+    <div class="dock" role="tablist">
       <div class="dock-indicator" id="dock-indicator"></div>
-      <button class="tab-btn active" onclick="switchTab('deals', 0, this)">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('deals', 0, this)">
         <svg viewBox="0 0 24 24"><path d="M12 2c.5 4-3 6.5-3 10a5 5 0 0 0 10 0c0-3.5-2.5-6-3-8-1 2-2.5 2.5-4-2z"/></svg>
         <span class="lbl">Deals</span>
         <span id="badge-deals" class="tab-badge hidden">0</span>
       </button>
-      <button class="tab-btn" onclick="switchTab('pakketten', 1, this)">
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('pakketten', 1, this)">
         <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         <span class="lbl">Pakket</span>
         <span id="badge-pakketten" class="tab-badge hidden">0</span>
       </button>
-      <button class="tab-btn" onclick="switchTab('facturen', 2, this)">
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('facturen', 2, this)">
         <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
         <span class="lbl">Factuur</span>
         <span id="badge-facturen" class="tab-badge hidden">0</span>
       </button>
-      <button class="tab-btn" onclick="switchTab('wishlist', 3, this)">
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('wishlist', 3, this)">
         <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         <span class="lbl">Wishlist</span>
         <span id="badge-wishlist" class="tab-badge hidden">0</span>
       </button>
-      <button class="tab-btn" onclick="switchTab('veiligheid', 4, this)">
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('veiligheid', 4, this)">
         <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span class="lbl">Schild</span>
         <span id="badge-schild" class="tab-badge hidden">0</span>
       </button>
     </div>
-    <button class="dock-orb" id="dock-search-orb" title="Snel zoeken" onclick="focusCurrentTabInput()">
+    <button class="dock-orb" id="dock-search-orb" title="Snel zoeken" aria-label="Snel zoeken" onclick="focusCurrentTabInput()">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
   </nav>
@@ -1368,19 +1392,33 @@
         STATE.token = APP_TOKEN;
         STATE.apiUrl = GAS_API_URL;
       } else {
+        var existingUrl = '';
+        var existingTok = '';
+        try {
+          existingUrl = localStorage.getItem('mail_assistent_api_url') || '';
+          existingTok = localStorage.getItem('mail_assistent_token') || '';
+        } catch (e) {}
+
         var hash = String(window.location.hash || '');
         var m = hash.match(/connect=([a-zA-Z0-9_-]+)/);
         if (m && m[1]) {
           try {
             var parsed = JSON.parse(base64UrlDecode(m[1]));
-            if (parsed && parsed.u && parsed.t) {
-              STATE.apiUrl = String(parsed.u).trim();
-              STATE.token = String(parsed.t).trim();
-              try {
-                localStorage.setItem('mail_assistent_api_url', STATE.apiUrl);
-                localStorage.setItem('mail_assistent_token', STATE.token);
-              } catch (e) {}
-              // Alleen hash wissen in standalone modus — in gewone Safari houden we hem zodat "Zet op beginscherm" direct auto-koppelt!
+            var candUrl = parsed && parsed.u ? String(parsed.u).trim() : '';
+            var candTok = parsed && parsed.t ? String(parsed.t).trim() : '';
+            var validExec = /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec$/i.test(candUrl);
+            if (validExec && candTok.length >= 16) {
+              var magOverschrijven = !existingUrl || !existingTok ||
+                (existingUrl === candUrl && existingTok === candTok) ||
+                window.confirm('Er is al een Mail-Assistent gekoppeld. Wil je deze koppeling vervangen?');
+              if (magOverschrijven) {
+                STATE.apiUrl = candUrl;
+                STATE.token = candTok;
+                try {
+                  localStorage.setItem('mail_assistent_api_url', STATE.apiUrl);
+                  localStorage.setItem('mail_assistent_token', STATE.token);
+                } catch (e) {}
+              }
               if (STATE.isStandalone && window.history && window.history.replaceState) {
                 window.history.replaceState(null, '', window.location.pathname + window.location.search);
               }
@@ -1388,10 +1426,8 @@
           } catch (e) {}
         }
         if (!STATE.apiUrl || !STATE.token) {
-          try {
-            STATE.apiUrl = localStorage.getItem('mail_assistent_api_url') || '';
-            STATE.token = localStorage.getItem('mail_assistent_token') || '';
-          } catch (e) {}
+          STATE.apiUrl = existingUrl;
+          STATE.token = existingTok;
         }
       }
 
@@ -1417,18 +1453,47 @@
       setGlassLevel(glassNum, true);
       setDynamicGreeting('');
 
-      // 3. Register Service Worker on GitHub Pages PWA for instant launch
+      // 3. Register Service Worker on GitHub Pages PWA + live update toast
       if (!STATE.isGasHosted && 'serviceWorker' in navigator) {
-        try { navigator.serviceWorker.register('./sw.js').catch(function() {}); } catch (e) {}
+        try {
+          var hadController = Boolean(navigator.serviceWorker.controller);
+          var updateShown = false;
+          navigator.serviceWorker.register('./sw.js').then(function(reg) {
+            window.__swReg = reg;
+            reg.addEventListener('updatefound', function() {
+              var nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', function() {
+                if (nw.state === 'installed' && hadController && !updateShown) {
+                  updateShown = true;
+                  showToast('Nieuwe app-versie klaar!', {
+                    actionLabel: 'Herlaad',
+                    durationMs: 12000,
+                    onAction: function() { window.location.reload(); }
+                  });
+                }
+              });
+            });
+          }).catch(function() {});
+        } catch (e) {}
       }
 
-      // 4. Instant boot from cached snapshot (zero blank flash on iPhone!)
+      // 4. Laad lokale auto-refresh voorkeur vóór de eerste render
+      try {
+        var savedArInit = localStorage.getItem('mail_assistent_autorefresh');
+        if (savedArInit === '0') STATE.autoRefreshOnOpen = false;
+      } catch (e) {}
+
+      // 5. Instant boot from cached snapshot (met schema-validatie)
       if (!STATE.isGasHosted) {
         try {
           var cached = localStorage.getItem('mail_assistent_cache_v9');
           if (cached) {
-            STATE.data = JSON.parse(cached);
-            renderAll();
+            var parsedCache = JSON.parse(cached);
+            if (parsedCache && typeof parsedCache === 'object' && parsedCache.kpis && parsedCache.heartbeat) {
+              STATE.data = parsedCache;
+              renderAll();
+            }
           }
         } catch (e) {}
       }
@@ -1441,11 +1506,15 @@
 
     function setGlassLevel(val, silent) {
       var n = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
-      document.documentElement.style.setProperty('--glass-level', (n / 100).toFixed(2));
       var slider = document.getElementById('glass-slider');
       if (slider) slider.value = String(n);
       var lbl = document.getElementById('glass-pct-lbl');
       if (lbl) lbl.textContent = n < 25 ? 'Ultra-helder' : (n > 75 ? 'Getint' : 'Gebalanceerd');
+      if (window.__glassRaf) cancelAnimationFrame(window.__glassRaf);
+      window.__glassRaf = requestAnimationFrame(function() {
+        document.documentElement.style.setProperty('--glass-level', (n / 100).toFixed(2));
+        window.__glassRaf = 0;
+      });
       if (!silent) {
         try { localStorage.setItem('mail_assistent_glass', String(n)); } catch (e) {}
       }
@@ -1502,18 +1571,34 @@
       return '';
     }
 
+    function syncModalScrollLock() {
+      var sp = document.getElementById('sheet-panel');
+      var ap = document.getElementById('appearance-panel');
+      var rd = document.getElementById('reader-sheet');
+      var anyOpen = (sp && sp.classList.contains('open')) ||
+        (ap && ap.classList.contains('open')) ||
+        (rd && rd.classList.contains('open'));
+      document.body.classList.toggle('modal-open', Boolean(anyOpen));
+    }
+
     function openAppearanceSheet() {
       closeDetailSheet();
       syncAppearanceUi();
+      var ap = document.getElementById('appearance-panel');
       document.getElementById('sheet-backdrop').classList.add('open');
-      document.getElementById('appearance-panel').classList.add('open');
+      ap.classList.add('open');
+      ap.setAttribute('aria-hidden', 'false');
+      syncModalScrollLock();
     }
 
     function closeAppearanceSheet() {
-      document.getElementById('appearance-panel').classList.remove('open');
+      var ap = document.getElementById('appearance-panel');
+      ap.classList.remove('open');
+      ap.setAttribute('aria-hidden', 'true');
       if (!document.getElementById('sheet-panel').classList.contains('open')) {
         document.getElementById('sheet-backdrop').classList.remove('open');
       }
+      syncModalScrollLock();
     }
 
     function closeAllSheets() {
@@ -1534,6 +1619,10 @@
       }
     }
 
+    function isValidGasExecUrl(u) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec$/i.test(String(u || '').trim());
+    }
+
     function parsePairingInput(raw) {
       var text = String(raw || '').trim();
       if (!text) return null;
@@ -1544,14 +1633,16 @@
       if (b64Candidate) {
         try {
           var obj = JSON.parse(base64UrlDecode(b64Candidate));
-          if (obj && obj.u && obj.t) return { apiUrl: String(obj.u).trim(), token: String(obj.t).trim() };
+          if (obj && isValidGasExecUrl(obj.u) && obj.t && String(obj.t).trim().length >= 16) {
+            return { apiUrl: String(obj.u).trim(), token: String(obj.t).trim() };
+          }
         } catch (e) {}
       }
 
       // 2. Volledige Apps Script /exec?token=... URL
       var execM = text.match(/(https:\/\/script\.google\.com\/macros\/s\/[^\s?#]+\/exec)/i);
       var tokM = text.match(/[?&]token=([a-zA-Z0-9_-]{16,})/i);
-      if (execM && tokM) {
+      if (execM && tokM && isValidGasExecUrl(execM[1])) {
         return { apiUrl: execM[1].trim(), token: tokM[1].trim() };
       }
 
@@ -1561,7 +1652,9 @@
           var j = JSON.parse(text);
           var ju = j.u || j.apiUrl || j.url;
           var jt = j.t || j.token;
-          if (ju && jt) return { apiUrl: String(ju).trim(), token: String(jt).trim() };
+          if (isValidGasExecUrl(ju) && jt && String(jt).trim().length >= 16) {
+            return { apiUrl: String(ju).trim(), token: String(jt).trim() };
+          }
         } catch (e) {}
       }
       return null;
@@ -1630,7 +1723,9 @@
     }
 
     function resetPairing() {
+      closeMailReader();
       closeAllSheets();
+      clearTimeout(window.__bfPoll);
       try {
         localStorage.removeItem('mail_assistent_api_url');
         localStorage.removeItem('mail_assistent_token');
@@ -1638,6 +1733,15 @@
       } catch (e) {}
       STATE.apiUrl = '';
       STATE.token = '';
+      STATE.data = null;
+      STATE.lastLoadedAt = 0;
+      STATE.renderedDeals = [];
+      STATE.renderedPakketten = [];
+      STATE.renderedFacturen = [];
+      ['hero-slot', 'wishlist-matches', 'deals-list', 'pakketten-list', 'facturen-list', 'wishlist-list', 'protected-list', 'spammers-list', 'blocked-list', 'whitelist-list'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
       document.getElementById('pwa-setup-box').classList.remove('hidden');
       showToast('Koppeling gewist — vul gegevens in of open je koppellink');
     }
@@ -1666,17 +1770,26 @@
         return;
       }
 
-      fetch(STATE.apiUrl, {
+      var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timeoutId = controller ? setTimeout(function() {
+        try { controller.abort(); } catch (e) {}
+      }, 28000) : 0;
+
+      var fetchOpts = {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ token: STATE.token, fn: fnName, args: list }),
         redirect: 'follow'
-      })
+      };
+      if (controller) fetchOpts.signal = controller.signal;
+
+      fetch(STATE.apiUrl, fetchOpts)
         .then(function(resp) {
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           return resp.text();
         })
         .then(function(txt) {
+          if (timeoutId) clearTimeout(timeoutId);
           var parsed;
           try { parsed = JSON.parse(txt); }
           catch (e) { throw new Error('Geen geldig API-antwoord (controleer implementatie-toegang)'); }
@@ -1686,7 +1799,9 @@
           if (typeof onSuccess === 'function') onSuccess(parsed.result);
         })
         .catch(function(err) {
-          if (typeof onFailure === 'function') onFailure(err);
+          if (timeoutId) clearTimeout(timeoutId);
+          var msg = (err && err.name === 'AbortError') ? new Error('Verzoek duurde te lang (time-out). Probeer opnieuw.') : err;
+          if (typeof onFailure === 'function') onFailure(msg);
         });
     }
 
@@ -1728,7 +1843,28 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHttpUrl(u) {
+      var raw = String(u || '').trim();
+      if (!raw) return '';
+      try {
+        var parsed = new URL(raw, window.location.origin);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+      } catch (e) {}
+      return '';
+    }
+
+    function debouncedRender(tab) {
+      window.__searchTimers = window.__searchTimers || {};
+      clearTimeout(window.__searchTimers[tab]);
+      window.__searchTimers[tab] = setTimeout(function() {
+        if (tab === 'facturen') renderFacturen();
+        else if (tab === 'pakketten') renderPakketten();
+        else renderDeals();
+      }, 140);
     }
 
     function hashString(s) {
@@ -1799,8 +1935,14 @@
         var sec = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', t !== tab);
       });
-      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
-      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(function(b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+      }
       var ind = document.getElementById('dock-indicator');
       if (ind) ind.style.transform = 'translateX(' + (idx * 100) + '%)';
       var names = { deals: 'Deals', pakketten: 'Pakketten-Radar', facturen: 'Facturen-kluis', wishlist: 'Wishlist', veiligheid: 'Schild & Beheer' };
@@ -1910,6 +2052,9 @@
       var wish = Array.isArray(STATE.data.wishlistMatches) ? STATE.data.wishlistMatches : [];
       STATE.data.kpis.bewaard = deals.filter(function(x) { return Boolean(x.bewaard); }).length;
       STATE.data.kpis.topDeals = wish.length + deals.filter(function(x) { return (Number(x.score) || 0) >= 50; }).length;
+      var topEl = document.getElementById('kpi-top');
+      if (topEl) topEl.textContent = STATE.data.kpis.topDeals;
+      setBadge('badge-deals', STATE.data.kpis.topDeals);
       saveLocalCache();
     }
 
@@ -1920,11 +2065,12 @@
       if (renderFnName === 'renderFacturen') renderFacturen();
       else if (renderFnName === 'renderPakketten') renderPakketten();
       else renderDeals();
-      el.focus();
     }
 
     function togglePinItem(item, btn) {
-      var nieuw = !item.bewaard;
+      var prevBewaard = Boolean(item.bewaard);
+      var prevStatus = item.status || 'Interessant';
+      var nieuw = !prevBewaard;
       item.bewaard = nieuw;
       item.status = nieuw ? 'Bewaard' : 'Interessant';
       if (btn) btn.classList.toggle('saved', nieuw);
@@ -1935,8 +2081,9 @@
       callApi('apiToggleBewaarDeal', [item.sender, item.subject, nieuw, item.url || ''], function(res) {
         if (nieuw && res && res.verwijderd > 0) showToast('Bewaard in app & opgeruimd uit mailbox!');
       }, function() {
-        item.bewaard = !nieuw;
-        if (btn) btn.classList.toggle('saved', !nieuw);
+        item.bewaard = prevBewaard;
+        item.status = prevStatus;
+        if (btn) btn.classList.toggle('saved', prevBewaard);
         recomputeLocalKpisAndCache();
         updateSavedChip();
         updateBulkDeleteButton();
@@ -1968,15 +2115,22 @@
       });
     }
 
+    function itemStableKey(it) {
+      if (!it) return '';
+      if (it.url) return 'u:' + String(it.url).trim();
+      return 'k:' + String(it.sender || '').trim().toLowerCase() + '||' + String(it.subject || '').trim().toLowerCase();
+    }
+
     function verwijderItemNu(item, cardEl) {
       if (!item) return;
+      var delKey = itemStableKey(item);
       if (cardEl) cardEl.classList.add('removing');
       showToast('Verwijderen uit app & mailbox…');
       callApi('apiVerwijderDeal', [item.sender || '', item.subject || '', item.url || ''], function(res) {
         if (STATE.data) {
           ['deals', 'wishlistMatches', 'beschermd'].forEach(function(key) {
             if (Array.isArray(STATE.data[key])) {
-              STATE.data[key] = STATE.data[key].filter(function(x) { return x !== item; });
+              STATE.data[key] = STATE.data[key].filter(function(x) { return itemStableKey(x) !== delKey; });
             }
           });
         }
@@ -2132,8 +2286,11 @@
 
       document.getElementById('sheet-content').innerHTML = html;
       updateBulkConfirmUi();
+      var sp = document.getElementById('sheet-panel');
       document.getElementById('sheet-backdrop').classList.add('open');
-      document.getElementById('sheet-panel').classList.add('open');
+      sp.classList.add('open');
+      sp.setAttribute('aria-hidden', 'false');
+      syncModalScrollLock();
     }
 
     function toggleBulkOption(key, val) {
@@ -2157,7 +2314,7 @@
 
     function executeBulkDelete() {
       if (STATE.bulkDeleting) return;
-      var targets = getSelectedBulkItems();
+      var targets = getSelectedBulkItems().slice();
       if (targets.length === 0) {
         closeDetailSheet();
         return;
@@ -2183,7 +2340,9 @@
       var count = targets.length;
       showToast('Bezig met ' + count + (count === 1 ? ' deal' : ' deals') + ' wissen uit app & mailbox…');
 
+      var targetKeySet = {};
       var payload = targets.map(function(it) {
+        targetKeySet[itemStableKey(it)] = true;
         return {
           sender: it.sender || '',
           subject: it.subject || '',
@@ -2193,13 +2352,18 @@
 
       callApi('apiVerwijderMeerdereDeals', [payload], function(res) {
         STATE.bulkDeleting = false;
+        if (res && res.busy) {
+          renderDeals();
+          showToast(res.error || 'Assistent is bezet — probeer zo opnieuw.');
+          return;
+        }
         if (res && res.data) {
           STATE.data = res.data;
           saveLocalCache();
         } else if (STATE.data) {
           ['deals', 'wishlistMatches'].forEach(function(key) {
             if (Array.isArray(STATE.data[key])) {
-              STATE.data[key] = STATE.data[key].filter(function(x) { return targets.indexOf(x) === -1; });
+              STATE.data[key] = STATE.data[key].filter(function(x) { return !targetKeySet[itemStableKey(x)]; });
             }
           });
           recomputeLocalKpisAndCache();
@@ -2220,15 +2384,21 @@
     /* Built-in iOS 27.3 Full-Height Mail Reader */
     function handleOpenMailReader(el, ev) {
       if (ev) ev.stopPropagation();
-      var item = resolveItemByRef(el.dataset.kind || 'sheet', el.dataset.idx);
+      var kind = el.dataset.kind || 'sheet';
+      var item = resolveItemByRef(kind, el.dataset.idx);
       if (!item) return;
       var url = item.mailUrl || item.url || '';
+      var isProtected = (kind === 'prot') || Boolean(item.reden && /Veilig|Beschermd|Whitelist/i.test(item.reden));
+      var autoCleanOnRead = (kind === 'deal' || kind === 'wish' || kind === 'hero' || (kind === 'sheet' && !isProtected));
       openMailReader({
         sender: item.sender || '',
         subject: item.subject || item.bestandsnaam || '',
         url: url,
         datum: item.datum || '',
-        isInvoice: el.dataset.kind === 'inv',
+        kind: kind,
+        isInvoice: kind === 'inv',
+        isProtected: isProtected,
+        autoCleanOnRead: autoCleanOnRead,
         sourceItem: item
       });
     }
@@ -2236,22 +2406,29 @@
     function openMailReader(info) {
       closeAllSheets();
       STATE.activeReaderItem = info;
+      var reqId = (STATE.readerReqId || 0) + 1;
+      STATE.readerReqId = reqId;
       document.getElementById('reader-sender').textContent = info.sender || 'E-mail';
       document.getElementById('reader-meta').textContent = info.datum ? (info.datum + ' · Laden…') : 'E-mail ophalen…';
       document.getElementById('reader-subject').textContent = info.subject || '';
       document.getElementById('reader-deal-btn').classList.add('hidden');
       document.getElementById('reader-gmail-btn').classList.add('hidden');
       document.getElementById('reader-status-pill').classList.add('hidden');
-      document.getElementById('reader-del-btn').classList.toggle('hidden', Boolean(info.isInvoice));
+      document.getElementById('reader-del-btn').classList.toggle('hidden', Boolean(info.isInvoice || info.isProtected || info.kind === 'pkg'));
       document.getElementById('reader-body').innerHTML = '<div class="skeleton" style="height:260px;"></div>';
-      document.getElementById('reader-sheet').classList.add('open');
+      var rd = document.getElementById('reader-sheet');
+      rd.classList.add('open');
+      rd.setAttribute('aria-hidden', 'false');
+      syncModalScrollLock();
 
       callApi('apiHaalMailInhoud', [info.url || '', info.sender || '', info.subject || ''], function(res) {
+        if (reqId !== STATE.readerReqId) return;
         if (!res || !res.ok) {
           document.getElementById('reader-meta').textContent = 'Niet meer in Gmail';
           var gBtn = document.getElementById('reader-gmail-btn');
-          if (res && res.gmailMobileUrl) {
-            gBtn.href = res.gmailMobileUrl;
+          var safeFallbackUrl = safeHttpUrl(res && res.gmailMobileUrl);
+          if (safeFallbackUrl) {
+            gBtn.href = safeFallbackUrl;
             gBtn.classList.remove('hidden');
           }
           document.getElementById('reader-body').innerHTML =
@@ -2264,14 +2441,18 @@
         document.getElementById('reader-subject').textContent = res.subject || info.subject || '';
 
         var dealBtn = document.getElementById('reader-deal-btn');
-        if (res.dealUrl) {
-          dealBtn.href = res.dealUrl;
+        var safeDeal = safeHttpUrl(res.dealUrl);
+        if (safeDeal) {
+          dealBtn.href = safeDeal;
           dealBtn.classList.remove('hidden');
         }
         var gmailBtn = document.getElementById('reader-gmail-btn');
         var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-        gmailBtn.href = isMobile ? (res.gmailMobileUrl || res.gmailDesktopUrl) : (res.gmailDesktopUrl || res.gmailMobileUrl);
-        gmailBtn.classList.remove('hidden');
+        var safeGmail = safeHttpUrl(isMobile ? (res.gmailMobileUrl || res.gmailDesktopUrl) : (res.gmailDesktopUrl || res.gmailMobileUrl));
+        if (safeGmail) {
+          gmailBtn.href = safeGmail;
+          gmailBtn.classList.remove('hidden');
+        }
 
         var pill = document.getElementById('reader-status-pill');
         pill.textContent = res.inTrash ? 'Prullenbak' : 'Inbox';
@@ -2279,12 +2460,16 @@
 
         var bodyEl = document.getElementById('reader-body');
         if (res.htmlBody && res.htmlBody.trim()) {
-          var wrappedHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-            '<base target="_blank"><style>body{margin:0;padding:12px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;word-break:break-word;background:#fff;color:#111827;}img{max-width:100%!important;height:auto!important;}table{max-width:100%!important;}</style>' +
+          var csp = "default-src 'none'; img-src https: cid: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';";
+          var wrappedHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+            '<meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
+            '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<style>body{margin:0;padding:12px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;word-break:break-word;background:#fff;color:#111827;}img{max-width:100%!important;height:auto!important;}table{max-width:100%!important;}</style>' +
             '</head><body>' + res.htmlBody + '</body></html>';
           var frame = document.createElement('iframe');
           frame.className = 'reader-frame';
-          frame.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+          frame.setAttribute('sandbox', 'allow-popups');
+          frame.setAttribute('referrerpolicy', 'no-referrer');
           frame.srcdoc = wrappedHtml;
           bodyEl.innerHTML = '';
           bodyEl.appendChild(frame);
@@ -2302,11 +2487,12 @@
           bodyEl.appendChild(attBar);
         }
 
-        // Voor normale deals/wishlist: als de mail nog in Inbox stond, ruim hem direct netjes op nadat hij geopend is!
-        if (!info.isInvoice && !res.inTrash && info.sourceItem) {
+        // Uitsluitend normale deals/wishlist stil opruimen na lezen — NOOIT pakketten, facturen of beschermde mails!
+        if (info.autoCleanOnRead && !res.inTrash && info.sourceItem) {
           markeerActieOpgeruimd(info.sourceItem, 'gelezen', 800);
         }
       }, function(err) {
+        if (reqId !== STATE.readerReqId) return;
         document.getElementById('reader-meta').textContent = 'Kon mail niet laden';
         document.getElementById('reader-body').innerHTML =
           '<div class="glass empty">Fout bij ophalen: ' + esc(err && err.message ? err.message : err) + '</div>';
@@ -2314,8 +2500,14 @@
     }
 
     function closeMailReader() {
-      document.getElementById('reader-sheet').classList.remove('open');
+      STATE.readerReqId = (STATE.readerReqId || 0) + 1;
+      var rd = document.getElementById('reader-sheet');
+      rd.classList.remove('open');
+      rd.setAttribute('aria-hidden', 'true');
+      var bodyEl = document.getElementById('reader-body');
+      if (bodyEl) bodyEl.innerHTML = '';
       STATE.activeReaderItem = null;
+      syncModalScrollLock();
     }
 
     function deleteActiveReaderMail() {
@@ -2397,15 +2589,21 @@
         '</div>';
 
       document.getElementById('sheet-content').innerHTML = html;
+      var sp = document.getElementById('sheet-panel');
       document.getElementById('sheet-backdrop').classList.add('open');
-      document.getElementById('sheet-panel').classList.add('open');
+      sp.classList.add('open');
+      sp.setAttribute('aria-hidden', 'false');
+      syncModalScrollLock();
     }
 
     function closeDetailSheet() {
-      document.getElementById('sheet-panel').classList.remove('open');
+      var sp = document.getElementById('sheet-panel');
+      sp.classList.remove('open');
+      sp.setAttribute('aria-hidden', 'true');
       if (!document.getElementById('appearance-panel').classList.contains('open')) {
         document.getElementById('sheet-backdrop').classList.remove('open');
       }
+      syncModalScrollLock();
     }
 
     function sheetTogglePin() {
@@ -2561,10 +2759,11 @@
       document.getElementById('kpi-total').textContent = d.kpis.totaal;
       document.getElementById('kpi-top').textContent = d.kpis.topDeals;
       document.getElementById('kpi-facturen').textContent = d.kpis.facturen;
-      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v10.1' : 'Check triggers';
+      document.getElementById('hb-label').textContent = d.heartbeat.gezond ? 'iOS 27.3 · Autopilot v11' : 'Check triggers';
       document.getElementById('hb-dot').style.background = d.heartbeat.gezond ? 'var(--green)' : 'var(--amber)';
       document.getElementById('hb-detail').textContent = d.heartbeat.statusTekst;
-      if (d.sheetUrl) document.getElementById('sheet-link').href = d.sheetUrl;
+      var safeSheetUrl = safeHttpUrl(d.sheetUrl);
+      if (safeSheetUrl) document.getElementById('sheet-link').href = safeSheetUrl;
 
       var actPakketten = (d.pakketten || []).filter(function(p) { return p.status !== 'Afgeleverd'; });
       setBadge('badge-deals', d.kpis.topDeals);
@@ -2798,7 +2997,7 @@
       if (bulkWrap && bulkBtn) {
         if (geleverdCount > 0) {
           bulkWrap.classList.remove('hidden');
-          bulkBtn.textContent = '✓ Bevestig ' + geleverdCount + (geleverdCount === 1 ? ' geleverde' : ' geleverde') + ' & ruim op';
+          bulkBtn.textContent = '✓ Bevestig ' + geleverdCount + (geleverdCount === 1 ? ' geleverd pakket' : ' geleverde pakketten') + ' & ruim op';
         } else {
           bulkWrap.classList.add('hidden');
         }
@@ -2895,7 +3094,7 @@
           '<div class="pkg-steps-lbl"><span>Verzonden</span><span>Onderweg</span><span>Bezorgd</span></div>' +
           '</div></div>' +
           '<div class="actions">' +
-          (p.trackUrl ? '<a class="btn btn-primary" href="' + esc(p.trackUrl) + '" target="_blank" rel="noopener">Volg pakket ↗</a>' : '') +
+          (safeHttpUrl(p.trackUrl) ? '<a class="btn btn-primary" href="' + esc(safeHttpUrl(p.trackUrl)) + '" target="_blank" rel="noopener">Volg pakket ↗</a>' : '') +
           '<button class="btn" data-kind="pkg" data-idx="' + pIdx + '" onclick="handleOpenMailReader(this, event)">Lees mail</button>' +
           '<button class="btn btn-success" onclick="completePackage(' + pIdx + ', this)">' + (p.status === 'Afgeleverd' ? '✓ Nu opruimen' : '✓ Ontvangen') + '</button>' +
           '</div></article>';
@@ -2904,6 +3103,7 @@
 
     function scanPakkettenNow() {
       var btn = document.getElementById('btn-scan-pkg');
+      if (btn && btn.disabled) return;
       if (btn) { btn.disabled = true; btn.textContent = 'Checken…'; }
       showToast('Gmail checken op verzend- & bezorgmails…');
       callApi('apiScanPakketten', [], function(res) {
@@ -2923,8 +3123,10 @@
     }
 
     function completePackage(idx, btn) {
+      if (btn && btn.disabled) return;
       var p = STATE.renderedPakketten[idx];
       if (!p) return;
+      if (btn) btn.disabled = true;
       var card = btn && btn.closest ? btn.closest('.card') : null;
       if (card) card.classList.add('removing');
       showToast('Pakket afronden & verzendmail(s) opruimen…');
@@ -2933,6 +3135,7 @@
         else loadData();
         showToast(res && res.verwijderd > 0 ? ('Pakket afgerond & ' + res.verwijderd + ' mail(s) uit Inbox gewist!') : 'Pakket als ontvangen gemarkeerd!');
       }, function() {
+        if (btn) btn.disabled = false;
         if (card) card.classList.remove('removing');
         showToast('Afronden mislukt');
       });
@@ -2940,17 +3143,19 @@
 
     function confirmAllDeliveredPackages() {
       var btn = document.getElementById('btn-confirm-delivered');
+      if (btn && btn.disabled) return;
+      var origLabel = btn ? btn.textContent : '✓ Bevestig geleverde & ruim op';
       if (btn) { btn.disabled = true; btn.textContent = 'Bevestigen…'; }
       showToast('Alle geleverde pakketten bevestigen & opruimen…');
       callApi('apiBevestigAlleGeleverdePakketten', [], function(res) {
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.textContent = origLabel; }
         if (res && res.data) { STATE.data = res.data; saveLocalCache(); renderAll(); }
         else loadData();
         var bev = (res && res.bevestigd) ? res.bevestigd : 0;
         var verw = (res && res.verwijderd) ? res.verwijderd : 0;
         showToast('✓ ' + bev + ' geleverde pakket(ten) bevestigd · ' + verw + ' mail(s) opgeruimd!');
       }, function(err) {
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.textContent = origLabel; }
         showToast('Bevestigen mislukt: ' + (err && err.message ? err.message : err));
       });
     }
@@ -2996,9 +3201,9 @@
       if (yrWrap) {
         if (inz.jaren && inz.jaren.length > 0) {
           yrWrap.classList.remove('hidden');
-          var yrHtml = '<button class="chip' + (STATE.invYear === 'all' ? ' active' : '') + '" onclick="setInvYear(\'all\')">Alle jaren</button>';
+          var yrHtml = '<button class="chip' + (STATE.invYear === 'all' ? ' active' : '') + '" data-year="all" onclick="setInvYear(this.dataset.year)">Alle jaren</button>';
           yrHtml += inz.jaren.map(function(j) {
-            return '<button class="chip' + (STATE.invYear === j.jaar ? ' active' : '') + '" onclick="setInvYear(\'' + esc(j.jaar) + '\')">' +
+            return '<button class="chip' + (STATE.invYear === j.jaar ? ' active' : '') + '" data-year="' + esc(j.jaar) + '" onclick="setInvYear(this.dataset.year)">' +
               esc(j.jaar) + ' <span style="opacity:0.65;">' + j.aantal + '</span></button>';
           }).join('');
           yrWrap.innerHTML = yrHtml;
@@ -3094,7 +3299,7 @@
           warPill +
           '</div></div></div>' +
           '<div class="actions">' +
-          (f.pdfUrl ? '<a class="btn btn-primary" href="' + esc(f.pdfUrl) + '" target="_blank" rel="noopener">Open PDF ↗</a>' : '') +
+          (safeHttpUrl(f.pdfUrl) ? '<a class="btn btn-primary" href="' + esc(safeHttpUrl(f.pdfUrl)) + '" target="_blank" rel="noopener">Open PDF ↗</a>' : '') +
           '<button class="btn" data-kind="inv" data-idx="' + fIdx + '" onclick="handleOpenMailReader(this, event)">Lees mail</button>' +
           '<button class="btn" data-sender="' + esc(f.sender) + '" data-subject="' + esc(f.subject || '') + '" data-url="' + esc(f.mailUrl || '') + '" onclick="handleDeleteInvoiceMail(this)">Verwijder mail</button>' +
           '</div></article>';
@@ -3102,26 +3307,31 @@
     }
 
     function confirmClearInvoiceMails() {
-      var targets = (STATE.renderedFacturen || []).filter(function(f) { return Boolean(f.pdfUrl); });
+      var targets = (STATE.renderedFacturen || []).filter(function(f) { return Boolean(f.pdfUrl); }).slice(0, 80);
       if (targets.length === 0) return;
+      STATE.pendingInvoiceClear = targets;
       closeAppearanceSheet();
       var html = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
         '<div style="font-size:19px;font-weight:800;letter-spacing:-0.02em;">Factuur-mails uit Inbox wissen?</div>' +
         '<span class="pill pill-green">PDF veilig in Drive</span></div>' +
         '<div style="font-size:13.5px;color:var(--text-2);line-height:1.45;">' +
-        'Er worden maximaal <b>' + Math.min(targets.length, 80) + '</b> gearchiveerde factuur-mails gecontroleerd en uit je Gmail-inbox naar de Prullenbak verplaatst. Al je PDF-facturen blijven 100% veilig in Google Drive staan.' +
+        'Er worden maximaal <b>' + targets.length + '</b> gearchiveerde factuur-mails gecontroleerd en uit je Gmail-inbox naar de Prullenbak verplaatst. Al je PDF-facturen blijven 100% veilig in Google Drive staan.' +
         '</div>' +
         '<div class="actions" style="border-top:none;margin-top:16px;padding-top:0;">' +
         '<button class="btn" style="flex:1;" onclick="closeDetailSheet()">Annuleer</button>' +
         '<button class="btn btn-danger-solid" style="flex:1.4;" onclick="executeClearInvoiceMails()">Ja, ruim inbox-mails op</button>' +
         '</div>';
       document.getElementById('sheet-content').innerHTML = html;
+      var sp = document.getElementById('sheet-panel');
       document.getElementById('sheet-backdrop').classList.add('open');
-      document.getElementById('sheet-panel').classList.add('open');
+      sp.classList.add('open');
+      sp.setAttribute('aria-hidden', 'false');
+      syncModalScrollLock();
     }
 
     function executeClearInvoiceMails() {
-      var targets = (STATE.renderedFacturen || []).filter(function(f) { return Boolean(f.pdfUrl); }).slice(0, 80);
+      var targets = (Array.isArray(STATE.pendingInvoiceClear) ? STATE.pendingInvoiceClear : []).slice(0, 80);
+      STATE.pendingInvoiceClear = null;
       closeDetailSheet();
       if (targets.length === 0) return;
       showToast('Gearchiveerde factuur-mails opruimen uit Inbox…');
@@ -3397,18 +3607,29 @@
     }
 
     function syncNow(onDone) {
+      if (STATE.syncing) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      STATE.syncing = true;
       var btn = document.getElementById('btn-sync');
       if (btn) btn.classList.add('spinning');
       if (!onDone) showToast('Bezig met opruimen & vernieuwen…');
       callApi('apiNuVerwerken', [], function(data) {
+        STATE.syncing = false;
         if (btn) btn.classList.remove('spinning');
         STATE.data = data;
         STATE.lastLoadedAt = Date.now();
         saveLocalCache();
         renderAll();
-        if (typeof onDone === 'function') onDone();
-        showToast('Inbox opgeruimd & bijgewerkt!');
+        if (typeof onDone === 'function') {
+          onDone();
+          setTimeout(function() { showToast('Inbox opgeruimd & bijgewerkt!'); }, 320);
+        } else {
+          showToast('Inbox opgeruimd & bijgewerkt!');
+        }
       }, function(err) {
+        STATE.syncing = false;
         if (btn) btn.classList.remove('spinning');
         if (typeof onDone === 'function') onDone();
         showToast('Fout: ' + (err && err.message ? err.message : err));
@@ -3419,7 +3640,7 @@
       showToast('Oude sterretjes & categorieën opschonen…');
       callApi('apiSchoonEnHercategoriseer', [], function(res) {
         if (res && res.data) { STATE.data = res.data; saveLocalCache(); renderAll(); }
-        showToast('Opgeschoond: ' + res.gecategoriseerd + ' gecategoriseerd, ' + res.opgeschoondeNamen + ' namen netjes!');
+        showToast('Opgeschoond: ' + ((res && res.gecategoriseerd) || 0) + ' gecategoriseerd, ' + ((res && res.opgeschoondeNamen) || 0) + ' namen netjes!');
       }, function(err) { showToast('Opschonen mislukt: ' + (err && err.message ? err.message : err)); });
     }
 
@@ -3449,11 +3670,16 @@
 
     function scanFacturen(dagen) {
       var b14 = document.getElementById('btn-scan-inv');
+      if (b14 && b14.disabled) return;
       if (b14) b14.disabled = true;
       showToast('Recente Gmail-facturen scannen…');
       callApi('apiScanFacturen', [dagen || 14], function(res) {
         if (b14) b14.disabled = false;
-        showToast(res.count + ' nieuwe PDF(s) opgeslagen in Drive!');
+        if (res && res.busy) {
+          showToast(res.error || 'Facturen-scan loopt al.');
+          return;
+        }
+        showToast(((res && res.count) || 0) + ' nieuwe PDF(s) opgeslagen in Drive!');
         loadData();
       }, function(err) {
         if (b14) b14.disabled = false;
@@ -3491,15 +3717,28 @@
     }
 
     function toggleWish(term, checked) {
+      var list = (STATE.data && Array.isArray(STATE.data.wishlist)) ? STATE.data.wishlist : [];
+      var target = list.find(function(w) { return String(w.zoekterm || '').toLowerCase() === String(term || '').toLowerCase(); });
+      var prev = target ? Boolean(target.actief) : !checked;
+      if (target) { target.actief = Boolean(checked); saveLocalCache(); }
       callApi('apiToggleWishlist', [term, checked],
         function() { showToast(checked ? 'Geactiveerd' : 'Gepauzeerd'); },
-        function(err) { showToast('Wijzigen mislukt: ' + (err && err.message ? err.message : err)); });
+        function(err) {
+          if (target) { target.actief = prev; saveLocalCache(); renderAll(); }
+          showToast('Wijzigen mislukt: ' + (err && err.message ? err.message : err));
+        });
     }
 
     function deleteWish(btn, term) {
       var card = btn.closest('.card');
       if (card) card.classList.add('removing');
       callApi('apiVerwijderWishlist', [term], function() {
+        if (STATE.data && Array.isArray(STATE.data.wishlist)) {
+          STATE.data.wishlist = STATE.data.wishlist.filter(function(w) {
+            return String(w.zoekterm || '').toLowerCase() !== String(term || '').toLowerCase();
+          });
+          saveLocalCache();
+        }
         if (card) setTimeout(function() { card.remove(); }, 200);
         showToast('Verwijderd uit Wishlist');
       }, function() {
@@ -3545,6 +3784,7 @@
         if (!e.touches || e.touches.length !== 1) return;
         var wrap = e.target && e.target.closest ? e.target.closest('.swipe-wrap') : null;
         if (!wrap) return;
+        if (e.target && e.target.closest && e.target.closest('button, a, input, label')) return;
         activeWrap = wrap;
         activeCard = wrap.querySelector('.card');
         activeBg = wrap.querySelector('.swipe-bg');
@@ -3559,17 +3799,18 @@
         var curX = e.touches[0].clientX - sx;
         var curY = Math.abs(e.touches[0].clientY - sy);
         if (!swiping) {
-          if (Math.abs(curX) < 14) return;
-          if (curY > Math.abs(curX) * 0.72) { activeWrap = null; return; }
+          if (Math.abs(curX) < 16) return;
+          if (Math.abs(curX) <= curY * 1.4) { activeWrap = null; return; }
           swiping = true;
           activeCard.classList.add('swiping');
         }
-        dx = Math.max(-130, Math.min(130, curX));
+        var canPin = activeWrap.dataset.kind === 'deal';
+        dx = Math.max(-130, Math.min(canPin ? 130 : 0, curX));
         activeCard.style.transform = 'translateX(' + dx + 'px)';
         if (activeBg) {
           activeBg.classList.toggle('show-left', dx < -20);
-          activeBg.classList.toggle('show-right', dx > 20);
-          activeBg.textContent = dx < -20 ? '🗑️ Wis uit mailbox' : (dx > 20 ? '🔖 Bewaar' : '');
+          activeBg.classList.toggle('show-right', canPin && dx > 20);
+          activeBg.textContent = dx < -20 ? '🗑️ Wis uit mailbox' : ((canPin && dx > 20) ? '🔖 Bewaar' : '');
         }
       }, { passive: true });
 
@@ -3583,7 +3824,7 @@
         card.classList.remove('swiping');
         if (!swiping) return;
         swiping = false;
-        STATE.lastSwipeTs = Date.now();
+        if (Math.abs(finalDx) >= 20) STATE.lastSwipeTs = Date.now();
 
         var item = resolveItemByRef(wrap.dataset.kind || 'deal', wrap.dataset.idx);
         if (finalDx <= -SWIPE_TRIGGER && item) {
@@ -3651,8 +3892,8 @@
         var dy = e.touches[0].clientY - startY;
         var dx = Math.abs(e.touches[0].clientX - startX);
         if (!pulling) {
-          if (dy < 8) return;
-          if (dx > dy * 0.85 || window.scrollY > 2) { tracking = false; return; }
+          if (dy < 10) return;
+          if (dy <= dx * 1.4 || window.scrollY > 2) { tracking = false; return; }
           pulling = true; pill.classList.add('pulling');
         }
         if (dy <= 0) { currentPull = 0; pill.style.opacity = '0'; shell.style.transform = ''; return; }
@@ -3691,11 +3932,6 @@
       document.addEventListener('touchcancel', function() { if (pulling || tracking) resetPill(); }, { passive: true });
     }
 
-    try {
-      var savedAr = localStorage.getItem('mail_assistent_autorefresh');
-      if (savedAr === '0') STATE.autoRefreshOnOpen = false;
-    } catch (e) {}
-
     document.getElementById('wl-term').addEventListener('keydown', function(e) { if (e.key === 'Enter') addWishlist(); });
     document.getElementById('safe-term').addEventListener('keydown', function(e) { if (e.key === 'Enter') addWhitelist(); });
     var silentInp = document.getElementById('silent-term');
@@ -3704,10 +3940,17 @@
       if (e.key === 'Escape') { closeMailReader(); closeAllSheets(); }
     });
     document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible' && STATE.autoRefreshOnOpen && STATE.lastLoadedAt > 0) {
-        if (Date.now() - STATE.lastLoadedAt >= 10 * 60000) {
-          loadData(true);
-        }
+      if (document.visibilityState !== 'visible') return;
+      if (window.__swReg && typeof window.__swReg.update === 'function') {
+        try { window.__swReg.update().catch(function() {}); } catch (e) {}
+      }
+      if (!STATE.autoRefreshOnOpen || STATE.lastLoadedAt <= 0) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (document.body.classList.contains('modal-open')) return;
+      var activeTag = (document.activeElement && document.activeElement.tagName) || '';
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+      if (Date.now() - STATE.lastLoadedAt >= 10 * 60000) {
+        loadData(true);
       }
     });
 

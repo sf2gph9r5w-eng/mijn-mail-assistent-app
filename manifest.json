@@ -1,7 +1,7 @@
 {
   "name": "Mijn Mail-Assistent",
   "short_name": "Mail-Assistent",
-  "description": "iOS 27.3 Liquid Glass 2.0 Gmail Deals, Facturen-kluis & Wishlist Assistent",
+  "description": "iOS 27.3 Liquid Glass 2.0 Gmail Deals, Pakketten, Facturen-kluis & Wishlist Assistent",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
